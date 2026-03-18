@@ -1,14 +1,68 @@
 import json
 import re
-from typing import Any, Dict, List
+import uuid
+from typing import Any, Dict, List, Tuple
 from pathlib import Path
 from .base import BaseAgent
-from openguard.core.contracts import ProjectProfileHandoff
+from openguard.core.contracts import ProjectProfileHandoff, EntryCandidate, ReconContext, UpstreamEvidence, UpstreamContext
 from openguard.infra.llm_client import LLMClient
 from openguard.core.tooling import ToolRegistry, ToolContext
 from openguard.tools.recon_tools import register_recon_tools
+from openguard.infra.resolver import load_resolver
+from openguard.infra.code_reader import CodeReader
+
+def _clip(text: str, limit: int = 1200) -> str:
+    value = str(text or "")
+    if len(value) <= limit:
+        return value
+    return value[: limit - 3] + "..."
+
+def _is_route_annotation(annotation: str) -> bool:
+    token = annotation.strip()
+    return token.startswith("@RequestMapping") or token.startswith("@GetMapping") or token.startswith("@PostMapping") or token.startswith("@PutMapping") or token.startswith("@DeleteMapping") or token.startswith("@PatchMapping")
+
+def _risk_score(symbol: str, snippet: str, annotations: List[str], file_path: str) -> Tuple[float, List[str]]:
+    score = 0.45
+    tags: List[str] = []
+    low = snippet.lower()
+    f_low = file_path.lower()
+    if "controller" in symbol.lower() or "controller" in f_low:
+        score += 0.18
+        tags.append("controller_entry")
+    if "admin" in low or "admin" in f_low:
+        score += 0.1
+        tags.append("admin_surface")
+    if any(_is_route_annotation(x) for x in annotations):
+        score += 0.12
+        tags.append("http_route")
+    if any(x in low for x in ["delete(", "update(", "save(", "reset(", "setrole(", "setadmin("]):
+        score += 0.12
+        tags.append("sensitive_sink")
+    if "@preauthorize" in low or "@secured" in low or "hasrole" in low:
+        score -= 0.08
+        tags.append("guard_hint")
+    return max(0.05, min(score, 0.99)), tags
+
+def _candidate_from_record(record: Dict[str, Any]) -> EntryCandidate:
+    symbol = str(record.get("symbol_id", ""))
+    file_path = str(record.get("file", ""))
+    start_line = int(record.get("start_line", 1) or 1)
+    end_line = int(record.get("end_line", start_line) or start_line)
+    snippet = str(record.get("snippet", ""))
+    annotations = [str(x) for x in record.get("annotations", [])] if isinstance(record.get("annotations", []), list) else []
+    score, tags = _risk_score(symbol, snippet, annotations, file_path)
+    return {
+        "symbol": symbol,
+        "file_path": file_path,
+        "line_start": start_line,
+        "line_end": max(start_line, end_line),
+        "risk_score": round(score, 4),
+        "reason_tags": tags,
+        "snippet": snippet,
+    }
 
 class ReconAgent(BaseAgent):
+
     """
     Reconnaissance Agent (The Scout)
     Responsible for initial project exploration, identifying frameworks,
@@ -68,7 +122,37 @@ class ReconAgent(BaseAgent):
                 
         return result
 
-    def run(self, project_root: Path) -> ProjectProfileHandoff:
+    def _get_static_entry_candidates(self, index_path: Path) -> List[EntryCandidate]:
+        """
+        Use the static resolver to find high-risk entry points (Controllers, Mappings).
+        This provides a solid foundation (Seed) so the LLM doesn't have to blind-guess.
+        """
+        try:
+            resolver = load_resolver(unified_index_path=index_path)
+            records: List[Dict[str, Any]] = []
+            # Lookup common Spring MVC annotations
+            for query in ["Controller", "Resource", "Mapping"]:
+                records.extend(resolver.lookup_symbol(query, limit=50))
+                
+            dedup_records: Dict[str, Dict[str, Any]] = {}
+            for rec in records:
+                sid = str(rec.get("symbol_id", ""))
+                if not sid:
+                    continue
+                prev = dedup_records.get(sid)
+                if prev is None or float(rec.get("resolution_confidence", 0.0)) > float(prev.get("resolution_confidence", 0.0)):
+                    dedup_records[sid] = rec
+                    
+            candidates = [_candidate_from_record(x) for x in dedup_records.values()]
+            # Filter and sort by risk score
+            candidates = [c for c in candidates if float(c.get("risk_score", 0.0)) > 0.5]
+            candidates = sorted(candidates, key=lambda x: float(x.get("risk_score", 0.0)), reverse=True)[:20]
+            return candidates
+        except Exception as e:
+            print(f"[{self.name}] Error in static entry discovery: {e}")
+            return []
+
+    def run(self, project_root: Path, index_path: Path) -> ProjectProfileHandoff:
         """
         Execute the LLM-driven reconnaissance phase using ReAct.
         """
@@ -81,6 +165,11 @@ class ReconAgent(BaseAgent):
         )
         registry = ToolRegistry(context=context)
         register_recon_tools(registry)
+        
+        # 1.5 Get Static Candidates (Hybrid Approach)
+        print(f"[{self.name}] Running static rule-based entry point discovery...")
+        static_candidates = self._get_static_entry_candidates(index_path)
+        print(f"[{self.name}] Found {len(static_candidates)} potential entry points via static rules.")
         
         # 2. Load Prompt
         prompt_path = Path(__file__).parent.parent.parent / "prompts" / "recon" / "system_prompt.md"
@@ -121,7 +210,7 @@ class ReconAgent(BaseAgent):
                         "frameworks": ans.get("tech_stack", []),
                         "auth_frameworks": ans.get("auth_frameworks", []),
                         "global_security_policies": ans.get("global_security_policies", []),
-                        "entry_candidates": [], # To be populated by static indexer later if needed
+                        "entry_candidates": static_candidates, # Use the statically discovered candidates as the foundation
                         "risk_files_seed": ans.get("high_risk_files", []),
                         "upstream_evidence": [],
                         "confidence": 0.8,
@@ -153,7 +242,7 @@ class ReconAgent(BaseAgent):
             "scan_id": "auto-recon-timeout",
             "recon_context": {
                 "frameworks": [], "auth_frameworks": [], "global_security_policies": [],
-                "entry_candidates": [], "risk_files_seed": [], "upstream_evidence": [],
+                "entry_candidates": static_candidates, "risk_files_seed": [], "upstream_evidence": [],
                 "confidence": 0.1, "errors": ["Max iterations reached"]
             },
             "suggested_plan": {"attention_points": []}
