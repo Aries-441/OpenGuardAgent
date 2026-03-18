@@ -8,7 +8,7 @@ class PromptTemplateTests(unittest.TestCase):
     def test_render_prompt_allows_backslash_text(self) -> None:
         template = "Path={path}\nSnippet={snippet}"
         values = {
-            "path": r"D:\Desktop\shixi\openguard",
+            "path": r"C:\Projects\OpenGuardAgent",
             "snippet": r"regex \D+ owner\w+",
         }
         with patch("openguard.prompt_templates.load_prompt_template", return_value=template):
