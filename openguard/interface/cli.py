@@ -5,11 +5,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List
 
-from .graph import invoke_scan_graph
-from .indexer import build_index, lookup, trace
-from .llm_client import LLMClient, build_client
-from .recon import build_recon_handoff, run_recon
-from .config import settings
+from openguard.core.graph import invoke_scan_graph
+from openguard.infra.indexer import build_index, lookup, trace
+from openguard.infra.llm_client import LLMClient, build_client
+from openguard.core.recon import build_recon_handoff, run_recon
+from openguard.infra.config import settings
 
 
 def _resolve_path(path_str: str) -> Path:

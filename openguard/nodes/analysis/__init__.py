@@ -4,14 +4,14 @@ import hashlib
 from pathlib import Path
 from typing import Any, Dict, List, TypedDict
 
-from .analysis import _extract_json_object, _heuristic_verdict
-from .code_reader import CodeReader
-from .knowledge import KnowledgeBase
-from .llm_client import LLMClient
-from .prompt_templates import render_prompt
-from .resolver import load_resolver
-from .state import ScanResult
-from .tooling import ToolError, ToolRegistry, build_default_tool_registry
+from openguard.core.analysis import _extract_json_object, _heuristic_verdict
+from openguard.infra.code_reader import CodeReader
+from openguard.core.knowledge import KnowledgeBase
+from openguard.infra.llm_client import LLMClient
+from openguard.core.prompt_templates import render_prompt
+from openguard.infra.resolver import load_resolver
+from openguard.core.state import ScanResult
+from openguard.core.tooling import ToolError, ToolRegistry, build_default_tool_registry
 
 
 class AgentState(TypedDict):

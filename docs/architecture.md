@@ -1,48 +1,61 @@
-# OpenGuardAgent Architecture
+# OpenGuard Architecture (Personal Edition)
 
-OpenGuardAgent leverages **LangGraph** to orchestrate an advanced, multi-step analysis pipeline capable of uncovering complex logic vulnerabilities (IDOR/BAC) that traditional SAST tools miss.
+OpenGuard Agent is designed as a **Robust, Local-First Security Platform**. It brings enterprise-grade dynamic analysis capabilities to the individual developer's desktop, utilizing a microservices-inspired architecture for stability and performance without the complexity of multi-tenant SaaS.
 
-## The Agentic State Machine
+## 1. System Overview
 
-The core of OpenGuardAgent is defined in `openguard.graph`. The execution flows through several distinct nodes:
+The system runs locally (via Docker Compose) but employs a **separation of concerns** between the UI/API, the State Management, and the Execution Engine.
 
 ```mermaid
 graph TD
-    START((Start)) --> Bootstrap[Evidence Bootstrap]
-    Bootstrap --> AuthRetrieval[Auth First Retrieval]
-    AuthRetrieval --> Knowledge[Knowledge Base Retrieval]
-    Knowledge --> SemanticPrep[Semantic Prepare]
-    SemanticPrep --> RelationInfer[Relation Infer]
-    RelationInfer --> Gating[Gating Node]
-    Gating --> AgentDecide{Agent Decide}
+    User[Developer] -->|Browser/CLI| UI[Local Web UI / CLI]
     
-    AgentDecide -- Tool Request --> ToolExecute[Tool Execute]
-    ToolExecute --> SemanticRefreshDecide{Refresh Decide}
-    SemanticRefreshDecide -- Refresh --> SemanticPrepDelta[Semantic Prepare Delta]
-    SemanticRefreshDecide -- Skip --> BudgetGuard
-    SemanticPrepDelta --> RelationInfer
-    
-    AgentDecide -- Finalize --> Critic[Critic Node]
-    AgentDecide -- Fallback --> Fallback[Fallback Mode]
-    
-    Critic --> Report[Report Generation]
-    Fallback --> Report
-    Report --> END((End))
+    subgraph "OpenGuard Local Engine"
+        UI --> API[API Server (FastAPI)]
+        
+        API -->|Enqueue Job| Redis[(Redis Task Queue)]
+        API -->|Persist State| DB[(PostgreSQL)]
+        
+        subgraph "Execution Core"
+            Worker[Analysis Worker]
+            Worker -->|Pop Job| Redis
+            Worker -->|LLM Inference| LLM[Local LLM / Cloud API]
+            Worker -->|Sandboxed Exec| Docker[Docker Sandbox]
+            
+            Docker -->|Verification Result| Worker
+        end
+        
+        Worker -->|Store Findings| DB
+    end
 ```
 
-### Key Components
+## 2. Component Details
 
-1. **Evidence Bootstrap (`evidence_bootstrap_node`)**
-   Instead of immediately dumping the entire file to the LLM, the bootstrap node extracts the precise entry symbol and performs a lightweight pre-scan to identify obvious guards (e.g., `@PreAuthorize`).
+### 2.1 API Server
+- **Technology**: FastAPI (Python).
+- **Role**: Serves as the local control plane.
+- **Features**:
+  - RESTful endpoints for UI interaction.
+  - WebSocket/SSE for real-time log streaming.
+  - File system bridge (accessing local repositories).
 
-2. **Context Retrieval (`context_retrieval_auth_first_node`)**
-   Queries the local `.openguard_unified_index.json` to trace cross-file dependencies. It prioritizes finding authentication filters, custom interceptors, and database query implementations.
+### 2.2 Async Worker Engine
+- **Technology**: Celery / Arq + LangGraph.
+- **Role**: Handles heavy lifting (AST parsing, LLM reasoning) without freezing the UI.
+- **Why Async?**: Security scans can take minutes. A queue-based design ensures the UI remains responsive and allows for pausing/resuming tasks.
 
-3. **Semantic Prepare (`semantic_prepare_node`)**
-   Acts as the "compiler" for the LLM context. It takes scattered code snippets and organizes them logically so the LLM understands the exact control flow from the API Controller down to the Service layer.
+### 2.3 Persistence Layer
+- **PostgreSQL**:
+  - Replaces SQLite/JSON to provide **ACID compliance** and complex query capabilities (e.g., "Find all SQLi vulnerabilities across last 10 scans").
+  - Stores the full **Event Sourcing** log of the Agent's decision process.
+- **Redis**:
+  - Acts as the high-performance broker for the job queue.
+  - Caches intermediate analysis states (Graph Checkpoints).
 
-4. **Agent Decide (`agent_decide_node`)**
-   The "brain" of the operation. The LLM acts as an autonomous auditor. If it lacks evidence, it will request tool invocations (e.g., `read_symbol_batch`, `auth_lookup`). Once confident, it outputs a `final` action.
+### 2.4 Secure Sandbox
+- **Technology**: Docker.
+- **Role**: Provides a throwaway environment to execute generated PoC (Proof of Concept) scripts safely, ensuring no side effects on the developer's host machine.
 
-5. **Critic & Fallback (`critic_node`, `fallback_mode_node`)**
-   To combat hallucination, the Critic node performs a strict double-check on the Agent's decision. If the agent runs out of its configured `tool_budget` or `max_rounds`, the system gracefully degrades to the Fallback Mode, utilizing heuristic rules to enforce safety.
+## 3. Deployment
+- **One-Command Start**: `docker-compose up -d`.
+- **Zero Config**: Pre-configured network and volume mappings for immediate use.

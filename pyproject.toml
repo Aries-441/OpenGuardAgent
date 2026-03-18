@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Agentic Logic Vulnerability Auditor based on LangGraph"
 readme = "README.md"
 authors = [
-    { name = "Shixi", email = "shixi@example.com" }
+    { name = "OpenGuardAgent Team", email = "maintainers@openguard.io" }
 ]
 requires-python = ">=3.10"
 dependencies = [
@@ -16,11 +16,14 @@ dependencies = [
     "pydantic>=2.0",
     "requests",
     "rich",
-    "pydantic-settings"
+    "pydantic-settings",
+    "fastapi>=0.100.0",
+    "uvicorn>=0.20.0"
 ]
 
 [project.scripts]
-openguard = "openguard.cli:main"
+openguard = "openguard.interface.cli:main"
+openguard-server = "openguard.interface.server:start"
 
 [tool.hatch.build.targets.wheel]
 packages = ["openguard"]

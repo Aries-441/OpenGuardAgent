@@ -1,9 +1,9 @@
-﻿from pathlib import Path
+from pathlib import Path
 from typing import Any, Dict, List
 
 from langgraph.graph import END, START, StateGraph
 
-from .nodes import (
+from openguard.nodes import (
     AgentState,
     action_route,
     agent_decide_node,
@@ -24,11 +24,12 @@ from .nodes import (
     semantic_refresh_route,
     tool_execute_node,
 )
-from .llm_client import LLMClient
+from openguard.infra.llm_client import LLMClient
 from .state import ScanResult
 
 
-def build_scan_graph_agentic() -> Any:
+def build_analysis_graph() -> Any:
+    """Builds the Analysis Subgraph (Single Entry Point Analysis)"""
     graph = StateGraph(AgentState)
     graph.add_node("evidence_bootstrap", evidence_bootstrap_node)
     graph.add_node("context_retrieval_auth_first", context_retrieval_auth_first_node)
@@ -231,7 +232,7 @@ def invoke_scan_graph(
 ) -> ScanResult:
     if not str(unified_index_path).strip():
         raise ValueError("unified_index_path is required")
-    graph = build_scan_graph_agentic()
+    graph = build_analysis_graph()
     state = _initial_state(
         entry_symbol=entry_symbol,
         snippets=snippets,
