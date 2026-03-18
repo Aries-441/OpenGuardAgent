@@ -70,6 +70,13 @@ def calculate_metrics(results: List[Dict[str, Any]]):
 def run_eval():
     parser = argparse.ArgumentParser(description="Run full evaluation")
     parser.add_argument("--limit", type=int, help="Limit number of samples", default=None)
+    parser.add_argument("--data", default=r"D:\Desktop\shixi\AccessGuard\data\accessguard_eval.jsonl")
+    parser.add_argument("--project-root", default=r"D:\Desktop\shixi\WebGoat")
+    parser.add_argument("--unified-index", default=r"D:\Desktop\shixi\webgoat_index.json")
+    parser.add_argument("--output", default="eval_report_full.json")
+    parser.add_argument("--max-workers", type=int, default=16)
+    parser.add_argument("--max-retries", type=int, default=8)
+    parser.add_argument("--tool-budget", type=int, default=40)
     args = parser.parse_args()
 
     console.print("[bold green]Starting Evaluation on AccessGuard Eval Dataset[/bold green]")
@@ -82,15 +89,15 @@ def run_eval():
         provider=settings.provider,
         base_url=settings.base_url,
         api_key=settings.api_key,
-        timeout_seconds=60,
-        max_retries=3,
-        retry_backoff_seconds=1.0
+        timeout_seconds=900,
+        max_retries=args.max_retries,
+        retry_backoff_seconds=1.2
     )
     
     # 2. Paths
-    jsonl_path = Path(r"D:\Desktop\shixi\AccessGuard\data\accessguard_eval.jsonl")
-    project_root = Path(r"D:\Desktop\shixi\WebGoat")
-    unified_index = Path(r"D:\Desktop\shixi\WebGoat\.openguard_unified_index.json")
+    jsonl_path = Path(args.data)
+    project_root = Path(args.project_root)
+    unified_index = Path(args.unified_index)
     
     if not jsonl_path.exists():
         console.print(f"[red]Error: Dataset not found at {jsonl_path}[/red]")
@@ -112,7 +119,7 @@ def run_eval():
     results = []
     
     # Run evaluation with ThreadPoolExecutor for concurrency
-    max_workers = 4 # Adjust based on your API limits
+    max_workers = args.max_workers # Adjust based on your API limits
     console.print(f"Running evaluation with {max_workers} workers...")
     
     from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -137,10 +144,10 @@ def run_eval():
                 temperature=0.0,
                 index_path=unified_index,
                 project_root=project_root,
-                max_retries=2,
+                max_retries=args.max_retries,
                 unified_index_path=str(unified_index),
                 entry_evidence_bootstrap_enabled=True,
-                tool_budget=30
+                tool_budget=args.tool_budget
             )
             verdict = scan_result.get("verdict", "error")
             risk = scan_result.get("risk_level", "unknown")
@@ -193,7 +200,7 @@ def run_eval():
     console.print(table)
     
     # 7. Save detailed report
-    report_path = Path("eval_report_full.json")
+    report_path = Path(args.output)
     with open(report_path, "w", encoding="utf-8") as f:
         json.dump({
             "metrics": metrics,

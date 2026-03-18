@@ -3,7 +3,7 @@
 <div align="center">
 
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10+-3776ab.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688.svg)](https://fastapi.tiangolo.com/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-Agentic-orange.svg)](https://github.com/langchain-ai/langgraph)
@@ -147,11 +147,14 @@ We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for deta
 
 ## 🤝 Acknowledgements
 
-The sandbox isolation, multi-agent orchestration architecture, and task handoff design in this project were deeply inspired by the excellent open-source project **DeepAudit**. We extend our sincere gratitude to the DeepAudit team for their pioneering work in LLM-driven security auditing.
+OpenGuardAgent stands on the shoulders of giants. We would like to express our gratitude to the following open-source projects:
+
+* **[DeepAudit](https://github.com/xxxx/DeepAudit)**: The architecture of our Docker-based verification sandbox and the multi-agent orchestration pattern were heavily inspired by DeepAudit. We thank the original authors for their pioneering work in AI-driven code auditing.
+* **[LangGraph](https://github.com/langchain-ai/langgraph)**: For providing the robust state machine framework that powers our core agentic loop.
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the AGPL-3.0 License - see the [LICENSE](LICENSE) file for details.
 
 ---
 

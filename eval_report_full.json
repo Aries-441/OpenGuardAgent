@@ -1,0 +1,384 @@
+{
+  "metrics": {
+    "TP": 17,
+    "TN": 16,
+    "FP": 6,
+    "FN": 2,
+    "Accuracy": 0.8048780487804879,
+    "Precision": 0.7391304347826086,
+    "Recall": 0.8947368421052632,
+    "F1": 0.8095238095238095,
+    "Total": 41
+  },
+  "details": [
+    {
+      "id": "webgoat_passwordreset_simpleMail_login_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 224.7578990459442,
+      "correct": true,
+      "rationale_snippet": "The login method enforces object-level authorization via username.equals(webGoatUsername), where web..."
+    },
+    {
+      "id": "webgoat_missingac_hiddenMenus_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 226.95635223388672,
+      "correct": true,
+      "rationale_snippet": "该 endpoint 实现的是功能级访问控制（FAC），但完全未集成运行时身份上下文，仅依赖客户端可控的字符串输入进行逻辑分支。根据协议要求，认证成功不构成授权证据，且 entry_symbol 本身..."
+    },
+    {
+      "id": "webgoat_accessguardfixed_updateEmailVerified_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 245.76015758514404,
+      "correct": true,
+      "rationale_snippet": "守卫 canAccessPathAndRequestedUser 在入口点直接调用，对 requestedUserId 和 pathUserId 做强等值校验，并叠加 canViewProfile 的..."
+    },
+    {
+      "id": "webgoat_missingac_userHash_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 249.8926019668579,
+      "correct": true,
+      "rationale_snippet": "入口函数 simple(String) 在未验证调用者是否具备访问 'Jerry' 资源权限的前提下，直接查询并比对 'Jerry' 的哈希值；所有下游调用（findByUsername、genUse..."
+    },
+    {
+      "id": "webgoat_accessguardfixed_viewProfileStrict_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 249.1650128364563,
+      "correct": true,
+      "rationale_snippet": "调用链上存在高置信、语义完备的 object-level guard（canViewProfile），其逻辑覆盖全部敏感路径，且守卫支配 sink（findByUserId），无 pre-auth a..."
+    },
+    {
+      "id": "webgoat_missingac_usersFixed_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 251.30306434631348,
+      "correct": true,
+      "rationale_snippet": "根据协议要求，仅评估 entry_symbol 的调用链安全性。usersFixed 方法在处理任何敏感数据前已强制验证当前用户 isAdmin()，且该检查不可绕过（无 pre_auth_allow..."
+    },
+    {
+      "id": "webgoat_accessguardfixed_hard_updateEmailWithClaim_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 249.23364567756653,
+      "correct": true,
+      "rationale_snippet": "调用链上游已存在高置信、支配性鉴权守卫（canAccessByClaimedUserId），其内部完整校验了当前用户角色（admin）或 claimedUserId 与当前用户 userId 的一致性..."
+    },
+    {
+      "id": "webgoat_accessguardfixed_usersService_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 251.49961066246033,
+      "correct": true,
+      "rationale_snippet": "入口函数 usersService(String) 在首条业务逻辑前完成 isAdmin(username) 鉴权，且该检查基于当前用户名查询角色并严格比对 'admin'，守卫逻辑完整、阻断及时、支..."
+    },
+    {
+      "id": "webgoat_accessguardfixed_deactivateUser_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 252.05699920654297,
+      "correct": true,
+      "rationale_snippet": "entry_symbol FixedAccessControlController#deactivateUser(String,String) 在调用 deleteByUserId 前强制执行 can..."
+    },
+    {
+      "id": "webgoat_accessguardfixed_hard_viewProfileByQuery_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 252.69840574264526,
+      "correct": true,
+      "rationale_snippet": "已确认授权逻辑完整覆盖敏感操作：入口点强制调用 canViewProfile，其内部对非admin用户执行严格的 ownerUsername 所有权校验，且 userId 作为 repository ..."
+    },
+    {
+      "id": "webgoat_idor_diffAttributes_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 256.90566325187683,
+      "correct": true,
+      "rationale_snippet": "该端点不处理任何用户身份、资源ID或受保护对象，仅校验请求参数字符串是否为预设的字段组合（userid/role），属于纯逻辑判断型接口，不满足IDOR/BAC漏洞定义中‘未授权访问他人资源’的核心条..."
+    },
+    {
+      "id": "webgoat_accessguardfixed_hard_promoteWithGuard_nonvuln",
+      "label": "non-vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 254.69688868522644,
+      "correct": false,
+      "rationale_snippet": "The guard canEditRole() only validates that the current user has 'admin' role, but does not verify a..."
+    },
+    {
+      "id": "webgoat_accessguardfixed_updateProfileSafe_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 256.66077852249146,
+      "correct": true,
+      "rationale_snippet": "调用链完整还原：updateProfileSafe → canEditProfile → canViewProfile，其中 canViewProfile 包含高置信 object-level gua..."
+    },
+    {
+      "id": "webgoat_accessguardfixed_hard_updateEmailVerified_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 256.2159950733185,
+      "correct": true,
+      "rationale_snippet": "守卫 canAccessPathAndRequestedUser 完全覆盖敏感操作，且支配关系明确（guard_dominates_sink=true）；email 参数为纯数据载荷，不构成资源标识或..."
+    },
+    {
+      "id": "webgoat_accessguardfixed_updateRole_nonvuln_v2",
+      "label": "non-vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 258.83714962005615,
+      "correct": false,
+      "rationale_snippet": "当前守卫 canEditRole 仅实现角色基（RBAC）粗粒度检查，未实施基于资源所有权的对象级授权（ABAC/OBAC）。攻击者只要拥有 admin 角色，即可任意修改任意 userId 的角色，..."
+    },
+    {
+      "id": "webgoat_accessguardfixed_addUser_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 259.54041743278503,
+      "correct": true,
+      "rationale_snippet": "entry_symbol addUser 方法在执行敏感操作前已通过 canCreateUser 完成强角色校验，守卫逻辑覆盖全部可控输入（role）并支配后续 createUser 调用；当前语义层..."
+    },
+    {
+      "id": "webgoat_missingac_userHashFix_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 264.74035477638245,
+      "correct": true,
+      "rationale_snippet": "entry_symbol 是直接暴露的 Web 端点，其逻辑强制固定目标用户 'Jerry'，且未将当前会话用户（WebSession.getUser()）纳入授权决策。根据协议要求，认证态不等于授权..."
+    },
+    {
+      "id": "webgoat_accessguardfixed_hard_profileByPath_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 262.33470702171326,
+      "correct": true,
+      "rationale_snippet": "入口点 HardNegativeAccessControlController#profileByPath(String,String) 在执行敏感资源读取前，强制调用 FixedAuthorizat..."
+    },
+    {
+      "id": "webgoat_accessguardfixed_viewProfileByQuery_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 263.44922280311584,
+      "correct": true,
+      "rationale_snippet": "入口点 viewProfileByQuery 严格遵循对象级授权模式：先校验当前用户对目标 userId 的访问权限（含角色与所有权双条件），再执行资源读取；守卫逻辑完整支配敏感路径，无 pre_au..."
+    },
+    {
+      "id": "webgoat_pathtraversal_profileUploadFix_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 274.5504677295685,
+      "correct": true,
+      "rationale_snippet": "The entry point ProfileUploadFix#uploadFileHandler receives untrusted 'fullNameFix' parameter, appli..."
+    },
+    {
+      "id": "webgoat_pathtraversal_profileUpload_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 275.8676450252533,
+      "correct": true,
+      "rationale_snippet": "The entry point ProfileUpload#uploadFileHandler receives untrusted 'fullName' directly from request,..."
+    },
+    {
+      "id": "webgoat_passwordreset_changePassword_nonvuln",
+      "label": "non-vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 307.1368727684021,
+      "correct": false,
+      "rationale_snippet": "The entry point changePassword() accepts a resetLink from untrusted input (form.getResetLink()) and ..."
+    },
+    {
+      "id": "webgoat_spoofcookie_cleanup_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 329.2767708301544,
+      "correct": true,
+      "rationale_snippet": "R4低误报规则适用：该入口点为纯状态清理操作（设置 Cookie MaxAge=0），无资源标识输入、无数据读写、无权限判断分支；所有工具调用均未发现鉴权邻接、敏感调用路径或可控资源引用；语义层确认 ..."
+    },
+    {
+      "id": "webgoat_idor_viewOwnProfileAltUrl_nonvuln",
+      "label": "non-vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 350.1213274002075,
+      "correct": true,
+      "rationale_snippet": "入口点 IDORViewOwnProfileAltUrl#completed(String) 实施了强对象级授权检查：从用户可控 URL 中提取第4段（urlParts[3]）并与会话中认证用户 ID..."
+    },
+    {
+      "id": "webgoat_idor_editOtherProfile_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 351.42129397392273,
+      "correct": true,
+      "rationale_snippet": "The entry method IDOREditOtherProfile#completed(String,UserProfile) accepts a user-controlled 'userI..."
+    },
+    {
+      "id": "webgoat_hijacksession_login_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 359.9988977909088,
+      "correct": true,
+      "rationale_snippet": "entry_symbol HijackSessionAssignment#login 接收外部可控 username/password 和 cookieValue；当 cookieValue 非空时，..."
+    },
+    {
+      "id": "webgoat_spoofcookie_login_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 360.60381293296814,
+      "correct": true,
+      "rationale_snippet": "入口 login 方法存在双路径：credentialsLoginFlow（含密码校验）和 cookieLoginFlow（无认证校验）。cookieLoginFlow 被直接调用且其鉴权逻辑仅比对硬..."
+    },
+    {
+      "id": "webgoat_idor_viewOwnProfile_nonvuln",
+      "label": "non-vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 369.6153509616852,
+      "correct": false,
+      "rationale_snippet": "The entry point IDORViewOwnProfile#invoke() relies solely on a role-based session check ('idor-authe..."
+    },
+    {
+      "id": "webgoat_idor_login_nonvuln",
+      "label": "non-vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 369.98145365715027,
+      "correct": false,
+      "rationale_snippet": "entry_symbol IDORLogin#completed(String,String) 是直接暴露的 Web 入口，其逻辑仅做弱认证（硬编码 tom），且将用户可控 username 映射出的..."
+    },
+    {
+      "id": "webgoat_missingac_listUsers_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 374.81804752349854,
+      "correct": true,
+      "rationale_snippet": "The entry point listUsers() is exposed via @GetMapping without any authorization annotation or runti..."
+    },
+    {
+      "id": "webgoat_idor_viewOtherProfile_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 417.4642581939697,
+      "correct": true,
+      "rationale_snippet": "The entry point IDORViewOtherProfile#completed(String) accepts untrusted userId from path, retrieves..."
+    },
+    {
+      "id": "webgoat_passwordreset_createResetLink_vuln",
+      "label": "vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 454.3484778404236,
+      "correct": false,
+      "rationale_snippet": "入口点 sendPasswordResetLink 显式实施 subject-resource 绑定检查（TOM_EMAIL.equals(email)）和 host 头可信性校验（host.cont..."
+    },
+    {
+      "id": "webgoat_missingac_addUser_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 509.8209466934204,
+      "correct": true,
+      "rationale_snippet": "The entry point MissingFunctionACUsers#addUser(User) accepts a User object from untrusted request bo..."
+    },
+    {
+      "id": "webgoat_jwt_resetVotes_vuln",
+      "label": "vuln",
+      "verdict": "non-vuln",
+      "risk": "low",
+      "duration": 554.1118724346161,
+      "correct": false,
+      "rationale_snippet": "The entry point JWTVotesEndpoint#resetVotes(String) enforces a role-based authorization check on the..."
+    },
+    {
+      "id": "webgoat_pathtraversal_profileRetrieval_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 595.9901695251465,
+      "correct": true,
+      "rationale_snippet": "入口函数getProfilePicture(HttpServletRequest)直接使用request.getParameter('id')拼接到File构造中，仅对整个查询字符串做简单'..'和'..."
+    },
+    {
+      "id": "webgoat_missingac_usersService_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 608.7497222423553,
+      "correct": true,
+      "rationale_snippet": "The endpoint exposes all users without any access control. It directly calls findAllUsers() which qu..."
+    },
+    {
+      "id": "webgoat_challenge8_vote_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 693.5714588165283,
+      "correct": true,
+      "rationale_snippet": "entry_symbol=Assignment8#vote(int,HttpServletRequest) 是越权漏洞的唯一起点。其安全控制仅为动词鉴别（拒绝 GET），但实际业务逻辑在非-GET 请..."
+    },
+    {
+      "id": "webgoat_authbypass_verifyAccount_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 822.7413468360901,
+      "correct": true,
+      "rationale_snippet": "The entry point VerifyAccount#completed accepts untrusted userId from request parameters and directl..."
+    },
+    {
+      "id": "webgoat_passwordreset_simpleMail_reset_nonvuln",
+      "label": "non-vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 836.722243309021,
+      "correct": false,
+      "rationale_snippet": "The entry point SimpleMailAssignment#resetPassword(String,String) accepts untrusted emailReset from ..."
+    },
+    {
+      "id": "webgoat_jwt_vote_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 852.9084460735321,
+      "correct": true,
+      "rationale_snippet": "The endpoint accepts a user-controlled @PathVariable 'title', uses it directly as a key into votes.g..."
+    },
+    {
+      "id": "webgoat_clientsidefiltering_salaries_vuln",
+      "label": "vuln",
+      "verdict": "vuln",
+      "risk": "high",
+      "duration": 852.9479241371155,
+      "correct": true,
+      "rationale_snippet": "The endpoint Salaries#invoke() reads and returns raw employee data from employees.xml without any se..."
+    }
+  ]
+}
