@@ -1,11 +1,11 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import hashlib
 import re
 from pathlib import Path
 from typing import Any, List
 
-from .types import ChunkType, CodeChunk
+from openguard.rag.types import ChunkType, CodeChunk
 
 
 SECURITY_INDICATOR_VOCAB = [

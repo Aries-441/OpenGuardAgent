@@ -2,7 +2,7 @@ import json
 import re
 from typing import Any, Dict, List, Tuple
 
-from .llm_client import LLMClient
+from openguard.infra.llm_client import LLMClient
 from .prompt_templates import render_prompt
 from .state import ScanResult
 

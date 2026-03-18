@@ -1,6 +1,6 @@
-﻿from .indexer import build_light_index
+
 from .retriever import hybrid_retrieve
-from .splitter import split_java_file
+from openguard.infra.parsers.java_splitter import split_java_file
 from .types import ChunkType, CodeChunk, RetrievalResult
 
 __all__ = [

@@ -1,4 +1,4 @@
-﻿﻿from __future__ import annotations
+from __future__ import annotations
 
 import json
 import re
@@ -8,10 +8,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List
 
-from .code_reader import CodeReader
-from .rag.retrieval import query_ue21
-from .resolver import load_resolver
-from .tools import OpenGuardTool, FunctionToolAdapter, ToolContext
+from openguard.infra.code_reader import CodeReader
+from openguard.rag.retrieval import query_ue21
+from openguard.infra.resolver import load_resolver
+from openguard.tools.base import OpenGuardTool, FunctionToolAdapter, ToolContext
 
 
 @dataclass
