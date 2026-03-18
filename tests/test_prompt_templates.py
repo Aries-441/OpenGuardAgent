@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 from unittest.mock import patch
 
 from openguard.prompt_templates import PROMPT_FILE_MAP, load_prompt_template, render_prompt
@@ -13,7 +13,7 @@ class PromptTemplateTests(unittest.TestCase):
         }
         with patch("openguard.prompt_templates.load_prompt_template", return_value=template):
             rendered = render_prompt("local_context_augment", values, fallback="fallback")
-        self.assertIn(r"D:\Desktop\shixi\openguard", rendered)
+        self.assertIn(r"C:\Projects\OpenGuardAgent", rendered)
         self.assertIn(r"regex \D+ owner\w+", rendered)
 
     def test_render_prompt_preserves_dollar_text(self) -> None:
