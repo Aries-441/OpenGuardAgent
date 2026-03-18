@@ -83,7 +83,7 @@ class ReconAgent(BaseAgent):
         register_recon_tools(registry)
         
         # 2. Load Prompt
-        prompt_path = Path(__file__).parent.parent.parent / "prompts" / "recon_agent_prompt.txt"
+        prompt_path = Path(__file__).parent.parent.parent / "prompts" / "recon" / "system_prompt.md"
         with open(prompt_path, "r", encoding="utf-8") as f:
             system_prompt = f.read()
             
