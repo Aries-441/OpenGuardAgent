@@ -145,6 +145,10 @@ openguard-server
 
 We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details on how to get started.
 
+## 🤝 Acknowledgements
+
+The sandbox isolation, multi-agent orchestration architecture, and task handoff design in this project were deeply inspired by the excellent open-source project **DeepAudit**. We extend our sincere gratitude to the DeepAudit team for their pioneering work in LLM-driven security auditing.
+
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
