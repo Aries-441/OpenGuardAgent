@@ -42,6 +42,7 @@ class UpstreamContext(TypedDict):
 class ReconContext(TypedDict):
     frameworks: List[str]
     auth_frameworks: List[str]
+    global_security_policies: List[str]
     entry_candidates: List[EntryCandidate]
     risk_files_seed: List[str]
     upstream_evidence: List[UpstreamEvidence]
@@ -49,11 +50,48 @@ class ReconContext(TypedDict):
     errors: List[str]
 
 
-class ReconToAnalysisHandoff(TypedDict):
+class ProjectProfileHandoff(TypedDict):
+    project_id: str
     scan_id: str
+    recon_context: ReconContext
+    suggested_plan: Dict[str, Any]
+
+
+class AnalysisTaskHandoff(TypedDict):
+    """
+    Task dispatched from Orchestrator to Analysis Worker.
+    Heavily inspired by DeepAudit's TaskHandoff to provide rich context.
+    """
+    scan_id: str
+    task_id: str
+    
+    # 1. Target Specification
     selected_entry_symbol: str
     selected_entry_file: str
     selected_line_range: List[int]
-    recon_context: ReconContext
+    
+    # 2. Global Context & Recon Insights
+    global_security_policies: List[str]
+    tech_stack: List[str]
+    auth_frameworks: List[str]
+    
+    # 3. Direct Upstream Evidence (Filter Chains, Configs)
     upstream_context: UpstreamContext
+    
+    # 4. Orchestrator Suggestions
+    attention_points: List[str]  # e.g., "Pay attention to missing method-level @PreAuthorize"
+    
+    # 5. Execution Constraints
     budget_hint: Dict[str, Any]
+
+
+
+class AnalysisResultHandoff(TypedDict):
+    task_id: str
+    entry_symbol: str
+    verdict: str
+    risk_level: str
+    rationale: str
+    evidence_graph: Dict[str, Any]
+    metrics: Dict[str, Any]
+

@@ -1,23 +1,25 @@
-from typing import Dict, Any, List
+from typing import List, Dict, Any
 from .base import BaseAgent
+from openguard.core.contracts import ProjectProfileHandoff, AnalysisTaskHandoff
 
 class OrchestratorAgent(BaseAgent):
     """
-    Orchestrator Agent
-    Responsible for:
-    1. Generating audit plans based on Recon results
-    2. Dispatching tasks to Analysis Agent
-    3. Merging findings from multiple analysis tasks
-    4. Managing global budget and retries
+    Orchestrator Agent (The Dispatcher)
+    Responsible for receiving the Recon output, generating a scan plan,
+    and dispatching individual AnalysisTaskHandoffs to the task queue.
     """
     
     def __init__(self):
         super().__init__(name="orchestrator_agent")
         
     def build_graph(self):
-        # TODO: Implement Orchestrator specific graph
+        # Orchestrator might be a simple state machine mapping profile to tasks
         pass
         
-    def plan_audit(self, entry_candidates: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        # Placeholder for audit planning logic
-        return []
+    def plan_and_dispatch(self, profile: ProjectProfileHandoff) -> List[AnalysisTaskHandoff]:
+        """
+        Convert project profile into discrete analysis tasks.
+        In a real deployment, this would push tasks to Redis/Celery.
+        """
+        # TODO: Implement planning logic
+        raise NotImplementedError("Orchestrator plan_and_dispatch not implemented")
