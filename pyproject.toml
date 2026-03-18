@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "openguardagent"
+version = "0.1.0"
+description = "Agentic Logic Vulnerability Auditor based on LangGraph"
+readme = "README.md"
+authors = [
+    { name = "Shixi", email = "shixi@example.com" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "langgraph>=0.2.0",
+    "pydantic>=2.0",
+    "requests",
+    "rich",
+    "pydantic-settings"
+]
+
+[project.scripts]
+openguard = "openguard.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["openguard"]

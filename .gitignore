@@ -1,0 +1,17 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE and Editor
+.idea/
+.vscode/
+.trae/
+
+# Project specific
+.env
+*.jsonl
+.accessguard_*_index.json
+.openguard_*_index.json
+reports/
+data/
