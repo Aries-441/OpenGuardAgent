@@ -669,7 +669,11 @@ def main() -> None:
     if args.command == "scan":
         runtime_unified = _resolve_path(args.unified_index)
         if not runtime_unified.exists():
-            raise FileNotFoundError(f"unified-index not found: {runtime_unified}")
+            # Auto-build index if missing
+            print(f"Index not found at {runtime_unified}, building now...")
+            runtime_project_root = _resolve_path(args.project_root)
+            build_index(runtime_project_root, runtime_unified, lang="java")
+            
         runtime_project_root = _resolve_path(args.project_root)
         multi_files = _parse_multi_files_arg(args.files, args.files_file)
         if multi_files:

@@ -5,8 +5,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
 
-from .parsers import JavaProjectParser
-from .rag.splitter import split_java_file
+from openguard.infra.parsers.java_parser import JavaProjectParser
+from openguard.infra.parsers.java_splitter import split_java_file
 from .resolver import load_resolver
 from .symbol_store import SymbolStore
 
