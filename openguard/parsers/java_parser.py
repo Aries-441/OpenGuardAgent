@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 from typing import List, Tuple
 
 from ..symbol_store import CallSite, ClassInfo, SymbolDef

@@ -57,6 +57,7 @@ class OllamaClient(LLMClient):
         return seen
 
     def generate(self, model: str, prompt: str, temperature: float = 0.1) -> Dict[str, Any]:
+        print(".", end="", flush=True)  # Visual feedback
         last_error: Exception | None = None
         retries = max(1, int(self.max_retries))
         backoff = max(0.0, float(self.retry_backoff_seconds))
@@ -100,6 +101,7 @@ class OpenAICompatibleClient(LLMClient):
     retry_backoff_seconds: float = 0.8
 
     def generate(self, model: str, prompt: str, temperature: float = 0.1) -> Dict[str, Any]:
+        print(".", end="", flush=True)  # Visual feedback
         last_error: Exception | None = None
         retries = max(1, int(self.max_retries))
         backoff = max(0.0, float(self.retry_backoff_seconds))
