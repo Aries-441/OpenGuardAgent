@@ -20,3 +20,4 @@ recon_*.log
 
 test_*
 exp/
+run_recon_eval.py
