@@ -127,13 +127,14 @@ class OpenAICompatibleClient(LLMClient):
                 )
                 with request.urlopen(req, timeout=self.timeout_seconds) as resp:
                     raw = resp.read().decode("utf-8")
-                payload = json.loads(raw)
+                response_payload = json.loads(raw)
+                # print(f"DEBUG raw response: {response_payload}")
                 text = ""
-                choices = payload.get("choices", [])
+                choices = response_payload.get("choices", [])
                 if choices:
                     message = choices[0].get("message", {})
                     text = str(message.get("content", ""))
-                return {"response": text, "raw_payload": payload}
+                return {"content": text, "raw_payload": response_payload}
             except Exception as e:
                 last_error = e
                 if attempt < retries - 1 and _should_retry_exception(e):
