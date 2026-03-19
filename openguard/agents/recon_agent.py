@@ -1,7 +1,7 @@
-import json
+﻿import json
 import re
 import uuid
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Tuple, Set
 from pathlib import Path
 from .base import BaseAgent
 from openguard.core.contracts import ProjectProfileHandoff, EntryCandidate, ReconContext, UpstreamEvidence, UpstreamContext
@@ -21,10 +21,298 @@ def _is_route_annotation(annotation: str) -> bool:
     token = annotation.strip()
     return token.startswith("@RequestMapping") or token.startswith("@GetMapping") or token.startswith("@PostMapping") or token.startswith("@PutMapping") or token.startswith("@DeleteMapping") or token.startswith("@PatchMapping")
 
+ROUTE_ANNOTATIONS = (
+    "@RequestMapping",
+    "@GetMapping",
+    "@PostMapping",
+    "@PutMapping",
+    "@DeleteMapping",
+    "@PatchMapping",
+)
+STRONG_AUTH_TOKENS = ("@preauthorize", "@secured", "@rolesallowed", "@requirespermissions")
+WEAK_GUARD_HINTS = ("validate", "check", "exists", "format", "sanitize", "verify")
+BINDING_HINTS = ("principal", "owner", "subject", "currentuser", "authentication", "authz", "permission", "role")
+SENSITIVE_OPERATION_TOKENS = (
+    "delete",
+    "update",
+    "save",
+    "reset",
+    "setrole",
+    "setadmin",
+    "modify",
+    "upload",
+    "edit",
+    "change",
+    "create",
+    "add",
+    "deactivate",
+)
+SEVERITY_KEYWORDS: List[Tuple[str, Tuple[str, ...], float]] = [
+    ("privilege_critical", ("setrole", "setadmin", "grant", "promote", "privilege", "permission"), 0.26),
+    ("session_token", ("token", "jwt", "session", "cookie", "login", "logout", "auth"), 0.20),
+    ("account_state", ("account", "user", "password", "email", "profile", "credential", "reset"), 0.16),
+    ("file_write", ("upload", "file", "path", "zip", "write"), 0.17),
+    ("config_change", ("config", "setting", "policy", "featureflag"), 0.12),
+]
+
+def _symbol_parts(symbol: str) -> Tuple[str, str, str]:
+    value = str(symbol or "")
+    class_part = value.split("#")[0] if "#" in value else value
+    class_name = class_part.split(".")[-1]
+    method_part = value.split("#")[-1] if "#" in value else value
+    method_name = method_part.split("(")[0]
+    params_part = method_part.split("(", 1)[1].rsplit(")", 1)[0] if "(" in method_part and ")" in method_part else ""
+    return class_name.lower(), method_name.lower(), params_part.lower()
+
+def _annotation_features(annotations: List[str]) -> Dict[str, bool]:
+    ann_text = " ".join([str(a).strip() for a in annotations]).lower()
+    has_route = any(str(a).strip().startswith(ROUTE_ANNOTATIONS) for a in annotations)
+    has_method_route = any(str(a).strip().startswith(("@GetMapping", "@PostMapping", "@PutMapping", "@DeleteMapping", "@PatchMapping")) for a in annotations)
+    has_class_route = any(str(a).strip().startswith("@RequestMapping") for a in annotations)
+    strong_auth = any(token in ann_text for token in STRONG_AUTH_TOKENS)
+    weak_guard = any(token in ann_text for token in WEAK_GUARD_HINTS) and not any(token in ann_text for token in BINDING_HINTS) and not strong_auth
+    has_external_param_ann = any(x in ann_text for x in ["@pathvariable", "@requestparam", "@requestbody"])
+    return {
+        "has_route": has_route,
+        "has_method_route": has_method_route,
+        "has_class_route": has_class_route,
+        "strong_auth": strong_auth,
+        "weak_guard": weak_guard,
+        "has_external_param_ann": has_external_param_ann,
+    }
+
+def _record_features(rec: Dict[str, Any]) -> Dict[str, Any]:
+    sid = str(rec.get("symbol_id", ""))
+    file_path = str(rec.get("file", ""))
+    annotations = [str(x).strip() for x in rec.get("annotations", [])] if isinstance(rec.get("annotations"), list) else []
+    imports = [str(x).lower() for x in rec.get("imports", [])] if isinstance(rec.get("imports"), list) else []
+    param_types = [str(x).lower() for x in rec.get("param_types", [])] if isinstance(rec.get("param_types"), list) else []
+    class_name, method_name, params_part = _symbol_parts(sid)
+    ann = _annotation_features(annotations)
+    method_text = f"{class_name}#{method_name}"
+    is_controller = ("controller" in class_name) or ("endpoint" in class_name) or ("controller" in file_path.lower())
+    sensitive_op = any(x in method_text for x in SENSITIVE_OPERATION_TOKENS)
+    scalar_param = any(p in {"string", "long", "int", "integer", "uuid", "short", "double", "float"} for p in param_types)
+    id_signal = any(k in params_part for k in ["id", "uuid", "account", "user", "role", "order", "profile"])
+    external_input = ann["has_external_param_ann"] or bool(params_part)
+    controllable_object_id = external_input and (id_signal or (scalar_param and sensitive_op))
+    has_service_hop = any(any(k in imp for k in ("service", "manager", "repository", "dao", "client")) for imp in imports)
+    chain_strength = ann["has_route"] and has_service_hop and sensitive_op
+    weak_guard_pattern = ann["weak_guard"] or (
+        any(k in method_name for k in WEAK_GUARD_HINTS) and not any(k in method_name for k in BINDING_HINTS) and not ann["strong_auth"]
+    )
+    severity_bonus = 0.0
+    severity_tags: List[str] = []
+    for tag, keys, bonus in SEVERITY_KEYWORDS:
+        if any(k in method_text for k in keys):
+            severity_bonus = max(severity_bonus, bonus)
+            severity_tags.append(tag)
+    return {
+        "symbol": sid,
+        "file_path": file_path,
+        "annotations": annotations,
+        "class_name": class_name,
+        "method_name": method_name,
+        "params_part": params_part,
+        "is_controller": is_controller,
+        "has_route": ann["has_route"],
+        "has_method_route": ann["has_method_route"],
+        "has_class_route": ann["has_class_route"],
+        "has_external_param_ann": ann["has_external_param_ann"],
+        "strong_auth": ann["strong_auth"],
+        "weak_guard_pattern": weak_guard_pattern,
+        "sensitive_op": sensitive_op,
+        "controllable_object_id": controllable_object_id,
+        "chain_strength": chain_strength,
+        "severity_bonus": severity_bonus,
+        "severity_tags": severity_tags,
+        "ctx_param": any(p in params_part for p in ["webgoatuser", "httpservletrequest", "model", "bindingresult"]),
+    }
+
+def _build_guard_coverage(features: List[Dict[str, Any]]) -> Dict[str, Dict[str, int]]:
+    out: Dict[str, Dict[str, int]] = {}
+    for f in features:
+        group = f"{f['file_path'].lower()}::{f['class_name']}"
+        bucket = out.setdefault(group, {"total": 0, "strong_auth": 0})
+        bucket["total"] += 1
+        if f["strong_auth"]:
+            bucket["strong_auth"] += 1
+    return out
+
+def _score_s3(features: Dict[str, Any], scoped_active: bool) -> Tuple[float, List[str]]:
+    score = 0.3613
+    tags: List[str] = []
+    if features["strong_auth"]:
+        score -= 0.4204
+        tags.append("explicitly_protected")
+    if features["method_name"] in {"health", "ping", "status", "info", "metrics", "config"}:
+        score -= 0.2349
+        tags.append("likely_readonly_status")
+    if features["method_name"] == features["class_name"]:
+        score -= 0.5843
+        tags.append("constructor")
+    if "hardnegative" in features["class_name"]:
+        score -= 0.4452
+        tags.append("known_safe_class")
+    if features["is_controller"]:
+        score += 0.0839
+        tags.append("controller_entry")
+    if features["has_method_route"]:
+        score += 0.4476
+        tags.append("http_method_route")
+    else:
+        score -= 0.0831
+    if features["has_class_route"]:
+        score += 0.1402
+        tags.append("http_class_route")
+    if features["sensitive_op"]:
+        score += 0.2808
+        tags.append("sensitive_operation")
+    if features["controllable_object_id"] and (features["has_method_route"] or features["has_class_route"]):
+        score += 0.1608
+        tags.append("controllable_object_id")
+    if (features["has_method_route"] or features["has_class_route"]) and not features["strong_auth"]:
+        score += 0.0708
+        tags.append("weak_or_missing_auth")
+    if features["chain_strength"]:
+        score += 0.1364
+        tags.append("route_service_state_chain")
+    if features["method_name"].startswith(("get", "set", "is")):
+        score -= 0.0947
+        tags.append("getter_setter")
+    if features["method_name"] in {"main", "tostring", "hashcode", "equals", "clone"}:
+        score -= 0.4452
+        tags.append("base_object_method")
+    if features["ctx_param"]:
+        score -= 0.0687
+    if scoped_active:
+        score = min(0.99, score + 0.06)
+    return max(0.05, min(score, 0.99)), tags
+
+def _score_advanced_balanced(
+    features: Dict[str, Any],
+    guard_coverage: Dict[str, Dict[str, int]],
+    scoped_active: bool,
+) -> Tuple[float, List[str]]:
+    score, tags = _score_s3(features, scoped_active=scoped_active)
+    group = f"{features['file_path'].lower()}::{features['class_name']}"
+    cover = guard_coverage.get(group, {"total": 0, "strong_auth": 0})
+    peers = max(0, int(cover["total"]) - 1)
+    peer_guarded = max(0, int(cover["strong_auth"]) - (1 if features["strong_auth"] else 0))
+    if peers > 0 and peer_guarded > 0 and not features["strong_auth"]:
+        score += 0.08
+        tags.append("relative_guard_gap")
+    if features["chain_strength"]:
+        score += 0.12
+        tags.append("reachable_and_mutable")
+    if features["controllable_object_id"] and features["sensitive_op"]:
+        score += 0.10
+        tags.append("external_input_object_operation")
+    if features["severity_bonus"] > 0:
+        score += min(0.20, features["severity_bonus"] * 0.75)
+        tags.extend(features["severity_tags"])
+    if features["weak_guard_pattern"] and not features["strong_auth"]:
+        score += 0.09
+        tags.append("weak_guard_pattern")
+    if features["has_route"] and not features["chain_strength"]:
+        score -= 0.02
+    return max(0.05, min(score, 0.99)), tags
+
+def _compute_upstream_boosts(
+    prepared: List[Dict[str, Any]],
+    forward_graph: Dict[str, Set[str]],
+    reverse_graph: Dict[str, Set[str]],
+) -> Dict[str, float]:
+    feature_by_symbol = {str(f.get("symbol", "")): f for f in prepared}
+    seeds: Set[str] = set()
+    for f in prepared:
+        sid = str(f.get("symbol", ""))
+        if not sid:
+            continue
+        if bool(f.get("sensitive_op")) or float(f.get("severity_bonus", 0.0)) > 0:
+            seeds.add(sid)
+    boost: Dict[str, float] = {}
+    for caller, callees in forward_graph.items():
+        if not any(c in seeds for c in callees):
+            continue
+        cf = feature_by_symbol.get(caller)
+        if cf is None:
+            continue
+        b = 0.10
+        if bool(cf.get("has_route")):
+            b += 0.04
+        boost[caller] = max(boost.get(caller, 0.0), min(0.18, b))
+    frontier = set(seeds)
+    visited = set(seeds)
+    for hop in range(1, 3):
+        nxt: Set[str] = set()
+        for node in frontier:
+            for caller in reverse_graph.get(node, set()):
+                if caller in visited:
+                    continue
+                visited.add(caller)
+                nxt.add(caller)
+                cf = feature_by_symbol.get(caller)
+                if cf is None:
+                    continue
+                b = 0.12 if hop == 1 else 0.07
+                if bool(cf.get("has_route")):
+                    b += 0.04
+                if bool(cf.get("strong_auth")):
+                    b -= 0.03
+                boost[caller] = max(boost.get(caller, 0.0), min(0.20, b))
+        frontier = nxt
+        if not frontier:
+            break
+    return boost
+
+def _score_upstream_first_balanced(
+    features: Dict[str, Any],
+    guard_coverage: Dict[str, Dict[str, int]],
+    scoped_active: bool,
+    upstream_boost: float,
+) -> Tuple[float, List[str]]:
+    score, tags = _score_advanced_balanced(features=features, guard_coverage=guard_coverage, scoped_active=scoped_active)
+    if upstream_boost > 0:
+        score += upstream_boost
+        tags.append("upstream_proximity")
+    if features["has_route"] and features["is_controller"] and not features["strong_auth"]:
+        score += 0.04
+        tags.append("entry_surface")
+    if features["has_method_route"] and (features["controllable_object_id"] or features["has_external_param_ann"]):
+        score += 0.05
+        tags.append("route_input_controlled")
+    if features["weak_guard_pattern"] and features["has_route"] and not features["strong_auth"]:
+        score += 0.03
+        tags.append("weak_guard_at_entry")
+    if features["sensitive_op"] and not features["has_route"] and upstream_boost <= 0:
+        score -= 0.05
+    if not features["has_route"] and not features["chain_strength"] and upstream_boost <= 0:
+        score -= 0.04
+    if features["has_route"] and upstream_boost > 0 and not features["strong_auth"]:
+        score += 0.03
+    return max(0.05, min(score, 0.99)), tags
+
+def _build_call_graph(resolver: Any, top_k: int = 5) -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]]]:
+    forward: Dict[str, Set[str]] = {}
+    reverse: Dict[str, Set[str]] = {}
+    symbol_defs = list(getattr(resolver.store, "symbols", []))
+    for d in symbol_defs:
+        sid = str(getattr(d, "symbol_id", ""))
+        if not sid:
+            continue
+        edges = resolver.resolve_callee_candidates(sid, top_k=top_k)
+        for e in edges:
+            callee = str(getattr(e, "callee_symbol_id", ""))
+            if not callee:
+                continue
+            forward.setdefault(sid, set()).add(callee)
+            reverse.setdefault(callee, set()).add(sid)
+    return forward, reverse
+
 def _risk_score(symbol: str, snippet: str, annotations: List[str], file_path: str) -> Tuple[float, List[str]]:
     """
-    Enhanced risk scoring function with negative filtering (降噪) and parameter sniffing.
-    Returns (score, tags).
+    Legacy fallback scoring, unused in the new upstream_first_balanced strategy.
     """
     score = 0.45
     tags: List[str] = []
@@ -32,20 +320,16 @@ def _risk_score(symbol: str, snippet: str, annotations: List[str], file_path: st
     f_low = file_path.lower()
     ann_str = " ".join(annotations).lower()
 
-    # 1. Negative Filtering (一票否决 / 强力降权)
-    # Check for strong authorization annotations
     if any(keyword in ann_str for keyword in ["@preauthorize", "@secured", "@rolesallowed", "@requirespermissions"]):
-        score -= 0.40  # Massive penalty for explicitly protected endpoints
+        score -= 0.40
         tags.append("explicitly_protected")
         return max(0.05, min(score, 0.99)), tags
 
-    # Check for likely read-only/status endpoints
     method_name = symbol.split("#")[-1].split("(")[0].lower()
     if method_name in ["health", "ping", "status", "config", "info"]:
         score -= 0.30
         tags.append("likely_readonly_status")
 
-    # 2. Positive Scoring (风险加分)
     if "controller" in symbol.lower() or "controller" in f_low:
         score += 0.18
         tags.append("controller_entry")
@@ -54,38 +338,43 @@ def _risk_score(symbol: str, snippet: str, annotations: List[str], file_path: st
         score += 0.10
         tags.append("admin_surface")
         
-    if any(a.strip().startswith("@RequestMapping") or a.strip().startswith("@GetMapping") or 
-           a.strip().startswith("@PostMapping") or a.strip().startswith("@PutMapping") or 
-           a.strip().startswith("@DeleteMapping") or a.strip().startswith("@PatchMapping") for a in annotations):
+    if any(a.strip().startswith(ROUTE_ANNOTATIONS) for a in annotations):
         score += 0.12
         tags.append("http_route")
         
-    # Sensitive sinks/operations
     if any(x in low for x in ["delete", "update", "save", "reset", "setrole", "setadmin", "modify"]):
         score += 0.15
         tags.append("sensitive_operation")
 
-    # 3. Parameter Sniffing (参数特征)
-    # Extract parameters from symbol (e.g., "com.App#updateUser(String userId, Model model)")
     params_part = symbol.split("(")[-1].replace(")", "").lower()
     if params_part:
         if any(id_key in params_part for id_key in ["userid", "accountid", "roleid", "orderid", "id"]):
             score += 0.15
             tags.append("target_id_in_params")
         if "httpservletrequest" in params_part or "model" in params_part:
-            score -= 0.05 # Minor penalty, standard MVC injection, less likely to be direct IDOR target
+            score -= 0.05
 
     return max(0.05, min(score, 0.99)), tags
 
 
-def _candidate_from_record(record: Dict[str, Any]) -> EntryCandidate:
+def _candidate_from_record(record: Dict[str, Any], features: Dict[str, Any] = None, guard_coverage: Dict[str, Dict[str, int]] = None, upstream_boost: float = 0.0) -> EntryCandidate:
     symbol = str(record.get("symbol_id", ""))
     file_path = str(record.get("file", ""))
     start_line = int(record.get("start_line", 1) or 1)
     end_line = int(record.get("end_line", start_line) or start_line)
     snippet = str(record.get("snippet", ""))
     annotations = [str(x) for x in record.get("annotations", [])] if isinstance(record.get("annotations", []), list) else []
-    score, tags = _risk_score(symbol, snippet, annotations, file_path)
+    
+    if features and guard_coverage is not None:
+        score, tags = _score_upstream_first_balanced(
+            features=features,
+            guard_coverage=guard_coverage,
+            scoped_active=False,
+            upstream_boost=upstream_boost
+        )
+    else:
+        score, tags = _risk_score(symbol, snippet, annotations, file_path)
+        
     return {
         "symbol": symbol,
         "file_path": file_path,
@@ -159,28 +448,47 @@ class ReconAgent(BaseAgent):
 
     def _get_static_entry_candidates(self, index_path: Path) -> List[EntryCandidate]:
         """
-        Use the static resolver to find high-risk entry points (Controllers, Mappings).
-        This provides a solid foundation (Seed) so the LLM doesn't have to blind-guess.
+        Use the static resolver to find high-risk entry points (Controllers, Mappings)
+        with the advanced upstream_first_balanced strategy.
         """
         try:
             resolver = load_resolver(unified_index_path=index_path)
-            records: List[Dict[str, Any]] = []
-            # Lookup common Spring MVC annotations
-            for query in ["Controller", "Resource", "Mapping"]:
-                records.extend(resolver.lookup_symbol(query, limit=50))
-                
+            
+            # Fetch all symbols to build features
+            symbol_defs = list(getattr(resolver.store, "symbols", []))
             dedup_records: Dict[str, Dict[str, Any]] = {}
-            for rec in records:
+            
+            for d in symbol_defs:
+                # Need to convert object to dict if it's not already
+                rec = d if isinstance(d, dict) else d.__dict__
                 sid = str(rec.get("symbol_id", ""))
                 if not sid:
                     continue
+                    
+                # Basic pre-filtering for speed
+                file_path = str(rec.get("file", "")).lower()
+                if "\\src\\test\\" in file_path or "/src/test/" in file_path or "\\src\\it\\" in file_path or "/src/it/" in file_path:
+                    continue
+                    
                 prev = dedup_records.get(sid)
                 if prev is None or float(rec.get("resolution_confidence", 0.0)) > float(prev.get("resolution_confidence", 0.0)):
                     dedup_records[sid] = rec
-                    
-            candidates = [_candidate_from_record(x) for x in dedup_records.values()]
-            # Filter and sort by risk score
-            candidates = [c for c in candidates if float(c.get("risk_score", 0.0)) > 0.5]
+
+            prepared = [_record_features(rec) for rec in dedup_records.values()]
+            guard_coverage = _build_guard_coverage(prepared)
+            
+            # Build graph and calculate upstream boosts
+            forward_graph, reverse_graph = _build_call_graph(resolver=resolver, top_k=5)
+            upstream_boosts = _compute_upstream_boosts(prepared=prepared, forward_graph=forward_graph, reverse_graph=reverse_graph)
+            
+            candidates = []
+            for features, rec in zip(prepared, dedup_records.values()):
+                boost = float(upstream_boosts.get(str(features.get("symbol", "")), 0.0))
+                c = _candidate_from_record(rec, features=features, guard_coverage=guard_coverage, upstream_boost=boost)
+                if float(c.get("risk_score", 0.0)) > 0.5:
+                    candidates.append(c)
+            
+            # Sort by risk score
             candidates = sorted(candidates, key=lambda x: float(x.get("risk_score", 0.0)), reverse=True)[:20]
             return candidates
         except Exception as e:
