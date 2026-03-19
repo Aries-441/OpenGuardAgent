@@ -533,6 +533,30 @@ def build_default_tool_registry(unified_index_path: Path, project_root: Path) ->
             exclude_path_ids=[str(x) for x in arguments.get("exclude_path_ids", [])] if isinstance(arguments.get("exclude_path_ids", []), list) else [],
         )
 
+    def check_blackboard_handler(arguments: Dict[str, Any]) -> Dict[str, Any]:
+        from openguard.infra.redis import redis_client
+        component_name = str(arguments.get("component_name", "")).strip()
+        if not component_name:
+            return {"status": "error", "message": "component_name is required"}
+        
+        cached_result = redis_client.hget("ag:blackboard:guard_cache", component_name)
+        if cached_result:
+            return {"status": "found", "conclusion": json.loads(cached_result)}
+        return {"status": "not_found", "message": "Component not yet verified. Please analyze it."}
+
+    def update_blackboard_handler(arguments: Dict[str, Any]) -> Dict[str, Any]:
+        from openguard.infra.redis import redis_client
+        component_name = str(arguments.get("component_name", "")).strip()
+        status = str(arguments.get("status", "")).strip()
+        reason = str(arguments.get("reason", "")).strip()
+        
+        if not component_name or not status:
+            return {"status": "error", "message": "component_name and status are required"}
+            
+        payload = {"status": status, "reason": reason, "timestamp": time.time()}
+        redis_client.hset("ag:blackboard:guard_cache", component_name, json.dumps(payload))
+        return {"status": "success", "message": f"Recorded {status} for {component_name}"}
+
     class TraceCallTool(OpenGuardTool):
         name = "trace_call"
         description = "追踪调用链路"
@@ -604,6 +628,36 @@ def build_default_tool_registry(unified_index_path: Path, project_root: Path) ->
         def _execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
             return rag_auth_query_handler(arguments)
 
+    class CheckBlackboardTool(OpenGuardTool):
+        name = "check_blackboard"
+        description = "在分析某个全局安全组件（如拦截器、过滤器）前，查询全局黑板看是否已有其他任务验证过它的安全性。以节省Token。"
+        args_schema = {
+            "type": "object",
+            "properties": {
+                "component_name": {"type": "string", "description": "组件的名称或符号ID，例如 'AuthInterceptor'"},
+            },
+            "required": ["component_name"],
+        }
+
+        def _execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+            return check_blackboard_handler(arguments)
+
+    class UpdateBlackboardTool(OpenGuardTool):
+        name = "update_blackboard"
+        description = "在分析完一个全局安全组件后，将它的安全性结论写回全局黑板，以便其他任务复用。"
+        args_schema = {
+            "type": "object",
+            "properties": {
+                "component_name": {"type": "string", "description": "组件的名称或符号ID"},
+                "status": {"type": "string", "enum": ["SAFE", "VULNERABLE", "UNKNOWN"], "description": "组件的安全性结论"},
+                "reason": {"type": "string", "description": "得出该结论的简要依据"},
+            },
+            "required": ["component_name", "status", "reason"],
+        }
+
+        def _execute(self, arguments: Dict[str, Any]) -> Dict[str, Any]:
+            return update_blackboard_handler(arguments)
+
     registry.register(
         ToolSpec(
             name="lookup_symbol",
@@ -654,6 +708,8 @@ def build_default_tool_registry(unified_index_path: Path, project_root: Path) ->
     )
     registry.register_tool(ReadSymbolBatchTool(context=context))
     registry.register_tool(AuthLookupTool(context=context))
+    registry.register_tool(CheckBlackboardTool(context=context))
+    registry.register_tool(UpdateBlackboardTool(context=context))
     registry.register(
         ToolSpec(
             name="read_file_chunk",
