@@ -17,3 +17,6 @@ reports/
 data/
 eval_*.log
 recon_*.log
+
+test_*
+exp/
