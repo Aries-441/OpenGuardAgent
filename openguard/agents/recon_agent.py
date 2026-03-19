@@ -22,26 +22,61 @@ def _is_route_annotation(annotation: str) -> bool:
     return token.startswith("@RequestMapping") or token.startswith("@GetMapping") or token.startswith("@PostMapping") or token.startswith("@PutMapping") or token.startswith("@DeleteMapping") or token.startswith("@PatchMapping")
 
 def _risk_score(symbol: str, snippet: str, annotations: List[str], file_path: str) -> Tuple[float, List[str]]:
+    """
+    Enhanced risk scoring function with negative filtering (降噪) and parameter sniffing.
+    Returns (score, tags).
+    """
     score = 0.45
     tags: List[str] = []
     low = snippet.lower()
     f_low = file_path.lower()
+    ann_str = " ".join(annotations).lower()
+
+    # 1. Negative Filtering (一票否决 / 强力降权)
+    # Check for strong authorization annotations
+    if any(keyword in ann_str for keyword in ["@preauthorize", "@secured", "@rolesallowed", "@requirespermissions"]):
+        score -= 0.40  # Massive penalty for explicitly protected endpoints
+        tags.append("explicitly_protected")
+        return max(0.05, min(score, 0.99)), tags
+
+    # Check for likely read-only/status endpoints
+    method_name = symbol.split("#")[-1].split("(")[0].lower()
+    if method_name in ["health", "ping", "status", "config", "info"]:
+        score -= 0.30
+        tags.append("likely_readonly_status")
+
+    # 2. Positive Scoring (风险加分)
     if "controller" in symbol.lower() or "controller" in f_low:
         score += 0.18
         tags.append("controller_entry")
+        
     if "admin" in low or "admin" in f_low:
-        score += 0.1
+        score += 0.10
         tags.append("admin_surface")
-    if any(_is_route_annotation(x) for x in annotations):
+        
+    if any(a.strip().startswith("@RequestMapping") or a.strip().startswith("@GetMapping") or 
+           a.strip().startswith("@PostMapping") or a.strip().startswith("@PutMapping") or 
+           a.strip().startswith("@DeleteMapping") or a.strip().startswith("@PatchMapping") for a in annotations):
         score += 0.12
         tags.append("http_route")
-    if any(x in low for x in ["delete(", "update(", "save(", "reset(", "setrole(", "setadmin("]):
-        score += 0.12
-        tags.append("sensitive_sink")
-    if "@preauthorize" in low or "@secured" in low or "hasrole" in low:
-        score -= 0.08
-        tags.append("guard_hint")
+        
+    # Sensitive sinks/operations
+    if any(x in low for x in ["delete", "update", "save", "reset", "setrole", "setadmin", "modify"]):
+        score += 0.15
+        tags.append("sensitive_operation")
+
+    # 3. Parameter Sniffing (参数特征)
+    # Extract parameters from symbol (e.g., "com.App#updateUser(String userId, Model model)")
+    params_part = symbol.split("(")[-1].replace(")", "").lower()
+    if params_part:
+        if any(id_key in params_part for id_key in ["userid", "accountid", "roleid", "orderid", "id"]):
+            score += 0.15
+            tags.append("target_id_in_params")
+        if "httpservletrequest" in params_part or "model" in params_part:
+            score -= 0.05 # Minor penalty, standard MVC injection, less likely to be direct IDOR target
+
     return max(0.05, min(score, 0.99)), tags
+
 
 def _candidate_from_record(record: Dict[str, Any]) -> EntryCandidate:
     symbol = str(record.get("symbol_id", ""))

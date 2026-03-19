@@ -15,3 +15,5 @@ __pycache__/
 .openguard_*_index.json
 reports/
 data/
+eval_*.log
+recon_*.log
