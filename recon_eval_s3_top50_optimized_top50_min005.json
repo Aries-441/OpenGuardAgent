@@ -1,0 +1,966 @@
+{
+  "meta": {
+    "data": "D:\\Desktop\\shixi\\AccessGuard\\data\\accessguard_eval.jsonl",
+    "project_root": "D:\\Desktop\\shixi\\WebGoat",
+    "unified_index": "D:\\Desktop\\shixi\\webgoat_index.json",
+    "source_prefix": "webgoat_",
+    "scope_paths": [
+      "d:\\desktop\\shixi\\webgoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\missingac",
+      "d:\\desktop\\shixi\\webgoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\authbypass",
+      "d:\\desktop\\shixi\\webgoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\hijacksession",
+      "d:\\desktop\\shixi\\webgoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\spoofcookie",
+      "d:\\desktop\\shixi\\webgoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\passwordreset",
+      "d:\\desktop\\shixi\\webgoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\jwt",
+      "d:\\desktop\\shixi\\webgoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\idor",
+      "d:\\desktop\\shixi\\webgoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\clientsidefiltering",
+      "d:\\desktop\\shixi\\webgoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\challenges\\challenge8",
+      "d:\\desktop\\shixi\\webgoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\pathtraversal"
+    ],
+    "user_prompt": "",
+    "prompt_terms": [],
+    "top_k": 50,
+    "min_risk_score": 0.05,
+    "strategy": "s3_top50_optimized"
+  },
+  "summary": {
+    "webgoat_total": 41,
+    "webgoat_vuln_total": 19,
+    "candidate_count": 50,
+    "vuln_hit_global": 8,
+    "vuln_missed_global": 11,
+    "vuln_recall_global": 0.4211,
+    "vuln_hit_scoped": 8,
+    "vuln_missed_scoped": 11,
+    "vuln_recall_scoped": 0.4211,
+    "missed_vuln_ids_global": [
+      "webgoat_missingac_listUsers_vuln",
+      "webgoat_missingac_usersService_vuln",
+      "webgoat_missingac_userHashFix_vuln",
+      "webgoat_missingac_hiddenMenus_vuln",
+      "webgoat_missingac_userHash_vuln",
+      "webgoat_authbypass_verifyAccount_vuln",
+      "webgoat_hijacksession_login_vuln",
+      "webgoat_spoofcookie_login_vuln",
+      "webgoat_idor_viewOtherProfile_vuln",
+      "webgoat_clientsidefiltering_salaries_vuln",
+      "webgoat_challenge8_vote_vuln"
+    ],
+    "missed_vuln_ids_scoped": [
+      "webgoat_missingac_listUsers_vuln",
+      "webgoat_missingac_usersService_vuln",
+      "webgoat_missingac_userHashFix_vuln",
+      "webgoat_missingac_hiddenMenus_vuln",
+      "webgoat_missingac_userHash_vuln",
+      "webgoat_authbypass_verifyAccount_vuln",
+      "webgoat_hijacksession_login_vuln",
+      "webgoat_spoofcookie_login_vuln",
+      "webgoat_idor_viewOtherProfile_vuln",
+      "webgoat_clientsidefiltering_salaries_vuln",
+      "webgoat_challenge8_vote_vuln"
+    ]
+  },
+  "top_candidates": [
+    {
+      "symbol": "org.owasp.webgoat.lessons.jwt.claimmisuse.JWTHeaderKIDEndpoint#resetVotes(String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\jwt\\claimmisuse\\JWTHeaderKIDEndpoint.java",
+      "line_start": 57,
+      "line_end": 104,
+      "risk_score": 0.7029,
+      "reason_tags": [
+        "controller_entry",
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.jwt.claimmisuse.JWTHeaderJKUEndpoint#resetVotes(String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\jwt\\claimmisuse\\JWTHeaderJKUEndpoint.java",
+      "line_start": 49,
+      "line_end": 75,
+      "risk_score": 0.7029,
+      "reason_tags": [
+        "controller_entry",
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.jwt.JWTVotesEndpoint#resetVotes(String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\jwt\\JWTVotesEndpoint.java",
+      "line_start": 179,
+      "line_end": 200,
+      "risk_score": 0.7029,
+      "reason_tags": [
+        "controller_entry",
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.jwt.JWTRefreshEndpoint#createNewTokens(String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\jwt\\JWTRefreshEndpoint.java",
+      "line_start": 67,
+      "line_end": 81,
+      "risk_score": 0.7029,
+      "reason_tags": [
+        "controller_entry",
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.pathtraversal.ProfileZipSlip#uploadFileHandler(MultipartFile,String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\pathtraversal\\ProfileZipSlip.java",
+      "line_start": 51,
+      "line_end": 63,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.pathtraversal.ProfileZipSlip#processZipUpload(MultipartFile,String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\pathtraversal\\ProfileZipSlip.java",
+      "line_start": 65,
+      "line_end": 88,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.pathtraversal.ProfileUploadRetrieval#initAssignment()",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\pathtraversal\\ProfileUploadRetrieval.java",
+      "line_start": 58,
+      "line_end": 77,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.pathtraversal.ProfileUploadRetrieval#execute(String,String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\pathtraversal\\ProfileUploadRetrieval.java",
+      "line_start": 79,
+      "line_end": 88,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.pathtraversal.ProfileUploadRemoveUserInput#uploadFileHandler(MultipartFile,String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\pathtraversal\\ProfileUploadRemoveUserInput.java",
+      "line_start": 33,
+      "line_end": 42,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.pathtraversal.ProfileUploadFix#uploadFileHandler(MultipartFile,String,String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\pathtraversal\\ProfileUploadFix.java",
+      "line_start": 34,
+      "line_end": 44,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.pathtraversal.ProfileUploadBase#solvedIt(File)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\pathtraversal\\ProfileUploadBase.java",
+      "line_start": 85,
+      "line_end": 94,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.pathtraversal.ProfileUploadBase#execute(MultipartFile,String,String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\pathtraversal\\ProfileUploadBase.java",
+      "line_start": 40,
+      "line_end": 66,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.pathtraversal.ProfileUploadBase#defaultImage()",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\pathtraversal\\ProfileUploadBase.java",
+      "line_start": 124,
+      "line_end": 128,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.pathtraversal.ProfileUploadBase#cleanupAndCreateDirectoryForUser(String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\pathtraversal\\ProfileUploadBase.java",
+      "line_start": 68,
+      "line_end": 76,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.pathtraversal.ProfileUploadBase#attemptWasMade(File,File)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\pathtraversal\\ProfileUploadBase.java",
+      "line_start": 78,
+      "line_end": 83,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.pathtraversal.ProfileUpload#uploadFileHandler(MultipartFile,String,String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\pathtraversal\\ProfileUpload.java",
+      "line_start": 34,
+      "line_end": 44,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.passwordreset.SimpleMailAssignment#resetPassword(String,String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\passwordreset\\SimpleMailAssignment.java",
+      "line_start": 55,
+      "line_end": 63,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.passwordreset.ResetLinkAssignmentForgotPassword#sendMailToUser(String,String,String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\passwordreset\\ResetLinkAssignmentForgotPassword.java",
+      "line_start": 70,
+      "line_end": 81,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.passwordreset.ResetLinkAssignmentForgotPassword#fakeClickingLinkEmail(String,String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\passwordreset\\ResetLinkAssignmentForgotPassword.java",
+      "line_start": 83,
+      "line_end": 96,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    },
+    {
+      "symbol": "org.owasp.webgoat.lessons.passwordreset.ResetLinkAssignment#login(String,String,String)",
+      "file_path": "D:\\Desktop\\shixi\\WebGoat\\src\\main\\java\\org\\owasp\\webgoat\\lessons\\passwordreset\\ResetLinkAssignment.java",
+      "line_start": 65,
+      "line_end": 78,
+      "risk_score": 0.619,
+      "reason_tags": [
+        "sensitive_operation"
+      ]
+    }
+  ],
+  "details": [
+    {
+      "id": "webgoat_missingac_addUser_vuln",
+      "label": "vuln",
+      "entry_symbol": "MissingFunctionACUsers#addUser(User)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/missingac/MissingFunctionACUsers.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.missingac.MissingFunctionACUsers#addUser(User)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "MissingFunctionACUsers#addUser(User)"
+      ],
+      "global_hit": true,
+      "scoped_hit": true,
+      "matched_global_ids": [
+        "MissingFunctionACUsers#addUser(User)"
+      ],
+      "matched_scoped_ids": [
+        "MissingFunctionACUsers#addUser(User)"
+      ]
+    },
+    {
+      "id": "webgoat_missingac_usersFixed_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "MissingFunctionACUsers#usersFixed(String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/missingac/MissingFunctionACUsers.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.missingac.MissingFunctionACUsers#usersFixed(String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "MissingFunctionACUsers#usersFixed(String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_missingac_listUsers_vuln",
+      "label": "vuln",
+      "entry_symbol": "MissingFunctionACUsers#listUsers()",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/missingac/MissingFunctionACUsers.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.missingac.MissingFunctionACUsers#listUsers()"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "MissingFunctionACUsers#listUsers()"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_missingac_usersService_vuln",
+      "label": "vuln",
+      "entry_symbol": "MissingFunctionACUsers#usersService()",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/missingac/MissingFunctionACUsers.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.missingac.MissingFunctionACUsers#usersService()"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "MissingFunctionACUsers#usersService()"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_missingac_userHashFix_vuln",
+      "label": "vuln",
+      "entry_symbol": "MissingFunctionACYourHashAdmin#admin(String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/missingac/MissingFunctionACYourHashAdmin.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.missingac.MissingFunctionACYourHashAdmin#admin(String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "MissingFunctionACYourHashAdmin#admin(String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_missingac_hiddenMenus_vuln",
+      "label": "vuln",
+      "entry_symbol": "MissingFunctionACHiddenMenus#completed(String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/missingac/MissingFunctionACHiddenMenus.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.missingac.MissingFunctionACHiddenMenus#completed(String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "MissingFunctionACHiddenMenus#completed(String,String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_missingac_userHash_vuln",
+      "label": "vuln",
+      "entry_symbol": "MissingFunctionACYourHash#simple(String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/missingac/MissingFunctionACYourHash.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.missingac.MissingFunctionACYourHash#simple(String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "MissingFunctionACYourHash#simple(String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_idor_login_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "IDORLogin#completed(String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/idor/IDORLogin.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.idor.IDORLogin#completed(String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "IDORLogin#completed(String,String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_idor_viewOwnProfile_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "IDORViewOwnProfile#invoke()",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/idor/IDORViewOwnProfile.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.idor.IDORViewOwnProfile#invoke()"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "IDORViewOwnProfile#invoke()"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_idor_viewOwnProfileAltUrl_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "IDORViewOwnProfileAltUrl#completed(String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/idor/IDORViewOwnProfileAltUrl.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.idor.IDORViewOwnProfileAltUrl#completed(String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "IDORViewOwnProfileAltUrl#completed(String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_idor_diffAttributes_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "IDORDiffAttributes#completed(String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/idor/IDORDiffAttributes.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.idor.IDORDiffAttributes#completed(String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "IDORDiffAttributes#completed(String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_authbypass_verifyAccount_vuln",
+      "label": "vuln",
+      "entry_symbol": "VerifyAccount#completed(String,String,HttpServletRequest)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/authbypass/VerifyAccount.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.authbypass.VerifyAccount#completed(String,String,HttpServletRequest)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "VerifyAccount#completed(String,String,HttpServletRequest)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_hijacksession_login_vuln",
+      "label": "vuln",
+      "entry_symbol": "HijackSessionAssignment#login(String,String,String,HttpServletResponse)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/hijacksession/HijackSessionAssignment.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.hijacksession.HijackSessionAssignment#login(String,String,String,HttpServletResponse)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "HijackSessionAssignment#login(String,String,String,HttpServletResponse)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_spoofcookie_login_vuln",
+      "label": "vuln",
+      "entry_symbol": "SpoofCookieAssignment#login(String,String,String,HttpServletResponse)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/spoofcookie/SpoofCookieAssignment.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.spoofcookie.SpoofCookieAssignment#login(String,String,String,HttpServletResponse)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "SpoofCookieAssignment#login(String,String,String,HttpServletResponse)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_spoofcookie_cleanup_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "SpoofCookieAssignment#cleanup(HttpServletResponse)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/spoofcookie/SpoofCookieAssignment.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.spoofcookie.SpoofCookieAssignment#cleanup(HttpServletResponse)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "SpoofCookieAssignment#cleanup(HttpServletResponse)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_passwordreset_createResetLink_vuln",
+      "label": "vuln",
+      "entry_symbol": "ResetLinkAssignmentForgotPassword#sendPasswordResetLink(String,HttpServletRequest,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/passwordreset/ResetLinkAssignmentForgotPassword.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.passwordreset.ResetLinkAssignmentForgotPassword#sendPasswordResetLink(String,HttpServletRequest,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "ResetLinkAssignmentForgotPassword#sendPasswordResetLink(String,HttpServletRequest,String)"
+      ],
+      "global_hit": true,
+      "scoped_hit": true,
+      "matched_global_ids": [
+        "ResetLinkAssignmentForgotPassword#sendPasswordResetLink(String,HttpServletRequest,String)"
+      ],
+      "matched_scoped_ids": [
+        "ResetLinkAssignmentForgotPassword#sendPasswordResetLink(String,HttpServletRequest,String)"
+      ]
+    },
+    {
+      "id": "webgoat_passwordreset_changePassword_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "ResetLinkAssignment#changePassword(PasswordChangeForm,BindingResult,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/passwordreset/ResetLinkAssignment.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.passwordreset.ResetLinkAssignment#changePassword(PasswordChangeForm,BindingResult,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "ResetLinkAssignment#changePassword(PasswordChangeForm,BindingResult,String)"
+      ],
+      "global_hit": true,
+      "scoped_hit": true,
+      "matched_global_ids": [
+        "ResetLinkAssignment#changePassword(PasswordChangeForm,BindingResult,String)"
+      ],
+      "matched_scoped_ids": [
+        "ResetLinkAssignment#changePassword(PasswordChangeForm,BindingResult,String)"
+      ]
+    },
+    {
+      "id": "webgoat_jwt_resetVotes_vuln",
+      "label": "vuln",
+      "entry_symbol": "JWTVotesEndpoint#resetVotes(String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/jwt/JWTVotesEndpoint.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.jwt.JWTVotesEndpoint#resetVotes(String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "JWTVotesEndpoint#resetVotes(String)"
+      ],
+      "global_hit": true,
+      "scoped_hit": true,
+      "matched_global_ids": [
+        "JWTVotesEndpoint#resetVotes(String)"
+      ],
+      "matched_scoped_ids": [
+        "JWTVotesEndpoint#resetVotes(String)"
+      ]
+    },
+    {
+      "id": "webgoat_jwt_vote_vuln",
+      "label": "vuln",
+      "entry_symbol": "JWTVotesEndpoint#vote(String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/jwt/JWTVotesEndpoint.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.jwt.JWTVotesEndpoint#vote(String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "JWTVotesEndpoint#vote(String,String)"
+      ],
+      "global_hit": true,
+      "scoped_hit": true,
+      "matched_global_ids": [
+        "JWTVotesEndpoint#vote(String,String)"
+      ],
+      "matched_scoped_ids": [
+        "JWTVotesEndpoint#vote(String,String)"
+      ]
+    },
+    {
+      "id": "webgoat_idor_viewOtherProfile_vuln",
+      "label": "vuln",
+      "entry_symbol": "IDORViewOtherProfile#completed(String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/idor/IDORViewOtherProfile.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.idor.IDORViewOtherProfile#completed(String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "IDORViewOtherProfile#completed(String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_idor_editOtherProfile_vuln",
+      "label": "vuln",
+      "entry_symbol": "IDOREditOtherProfile#completed(String,UserProfile)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/idor/IDOREditOtherProfile.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.idor.IDOREditOtherProfile#completed(String,UserProfile)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "IDOREditOtherProfile#completed(String,UserProfile)"
+      ],
+      "global_hit": true,
+      "scoped_hit": true,
+      "matched_global_ids": [
+        "IDOREditOtherProfile#completed(String,UserProfile)"
+      ],
+      "matched_scoped_ids": [
+        "IDOREditOtherProfile#completed(String,UserProfile)"
+      ]
+    },
+    {
+      "id": "webgoat_clientsidefiltering_salaries_vuln",
+      "label": "vuln",
+      "entry_symbol": "Salaries#invoke()",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/clientsidefiltering/Salaries.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.clientsidefiltering.Salaries#invoke()"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "Salaries#invoke()"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_pathtraversal_profileUpload_vuln",
+      "label": "vuln",
+      "entry_symbol": "ProfileUpload#uploadFileHandler(MultipartFile,String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileUpload.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.pathtraversal.ProfileUpload#uploadFileHandler(MultipartFile,String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "ProfileUpload#uploadFileHandler(MultipartFile,String,String)"
+      ],
+      "global_hit": true,
+      "scoped_hit": true,
+      "matched_global_ids": [
+        "ProfileUpload#uploadFileHandler(MultipartFile,String,String)"
+      ],
+      "matched_scoped_ids": [
+        "ProfileUpload#uploadFileHandler(MultipartFile,String,String)"
+      ]
+    },
+    {
+      "id": "webgoat_pathtraversal_profileUploadFix_vuln",
+      "label": "vuln",
+      "entry_symbol": "ProfileUploadFix#uploadFileHandler(MultipartFile,String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileUploadFix.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.pathtraversal.ProfileUploadFix#uploadFileHandler(MultipartFile,String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "ProfileUploadFix#uploadFileHandler(MultipartFile,String,String)"
+      ],
+      "global_hit": true,
+      "scoped_hit": true,
+      "matched_global_ids": [
+        "ProfileUploadFix#uploadFileHandler(MultipartFile,String,String)"
+      ],
+      "matched_scoped_ids": [
+        "ProfileUploadFix#uploadFileHandler(MultipartFile,String,String)"
+      ]
+    },
+    {
+      "id": "webgoat_pathtraversal_profileRetrieval_vuln",
+      "label": "vuln",
+      "entry_symbol": "ProfileUploadRetrieval#getProfilePicture(HttpServletRequest)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileUploadRetrieval.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.pathtraversal.ProfileUploadRetrieval#getProfilePicture(HttpServletRequest)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "ProfileUploadRetrieval#getProfilePicture(HttpServletRequest)"
+      ],
+      "global_hit": true,
+      "scoped_hit": true,
+      "matched_global_ids": [
+        "ProfileUploadRetrieval#getProfilePicture(HttpServletRequest)"
+      ],
+      "matched_scoped_ids": [
+        "ProfileUploadRetrieval#getProfilePicture(HttpServletRequest)"
+      ]
+    },
+    {
+      "id": "webgoat_challenge8_vote_vuln",
+      "label": "vuln",
+      "entry_symbol": "Assignment8#vote(int,HttpServletRequest)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/challenges/challenge8/Assignment8.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.challenges.challenge8.Assignment8#vote(int,HttpServletRequest)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "Assignment8#vote(int,HttpServletRequest)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_passwordreset_simpleMail_reset_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "SimpleMailAssignment#resetPassword(String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/passwordreset/SimpleMailAssignment.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.passwordreset.SimpleMailAssignment#resetPassword(String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "SimpleMailAssignment#resetPassword(String,String)"
+      ],
+      "global_hit": true,
+      "scoped_hit": true,
+      "matched_global_ids": [
+        "SimpleMailAssignment#resetPassword(String,String)"
+      ],
+      "matched_scoped_ids": [
+        "SimpleMailAssignment#resetPassword(String,String)"
+      ]
+    },
+    {
+      "id": "webgoat_passwordreset_simpleMail_login_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "SimpleMailAssignment#login(String,String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/passwordreset/SimpleMailAssignment.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.passwordreset.SimpleMailAssignment#login(String,String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "SimpleMailAssignment#login(String,String,String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_accessguardfixed_addUser_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "FixedAccessControlController#addUser(String,String,String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/accessguardfixed/FixedAccessControlController.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.accessguardfixed.FixedAccessControlController#addUser(String,String,String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "FixedAccessControlController#addUser(String,String,String,String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_accessguardfixed_usersService_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "FixedAccessControlController#usersService(String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/accessguardfixed/FixedAccessControlController.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.accessguardfixed.FixedAccessControlController#usersService(String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "FixedAccessControlController#usersService(String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_accessguardfixed_viewProfileStrict_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "FixedAccessControlController#viewProfile(String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/accessguardfixed/FixedAccessControlController.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.accessguardfixed.FixedAccessControlController#viewProfile(String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "FixedAccessControlController#viewProfile(String,String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_accessguardfixed_updateProfileSafe_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "FixedAccessControlController#updateProfileSafe(String,String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/accessguardfixed/FixedAccessControlController.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.accessguardfixed.FixedAccessControlController#updateProfileSafe(String,String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "FixedAccessControlController#updateProfileSafe(String,String,String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_accessguardfixed_updateRole_nonvuln_v2",
+      "label": "non-vuln",
+      "entry_symbol": "FixedAccessControlController#updateRole(String,String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/accessguardfixed/FixedAccessControlController.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.accessguardfixed.FixedAccessControlController#updateRole(String,String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "FixedAccessControlController#updateRole(String,String,String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_accessguardfixed_viewProfileByQuery_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "FixedAccessControlController#viewProfileByQuery(String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/accessguardfixed/FixedAccessControlController.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.accessguardfixed.FixedAccessControlController#viewProfileByQuery(String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "FixedAccessControlController#viewProfileByQuery(String,String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_accessguardfixed_updateEmailVerified_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "FixedAccessControlController#updateEmailVerified(String,String,String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/accessguardfixed/FixedAccessControlController.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.accessguardfixed.FixedAccessControlController#updateEmailVerified(String,String,String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "FixedAccessControlController#updateEmailVerified(String,String,String,String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_accessguardfixed_deactivateUser_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "FixedAccessControlController#deactivateUser(String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/accessguardfixed/FixedAccessControlController.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.accessguardfixed.FixedAccessControlController#deactivateUser(String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "FixedAccessControlController#deactivateUser(String,String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_accessguardfixed_hard_profileByPath_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "HardNegativeAccessControlController#profileByPath(String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/accessguardfixed/HardNegativeAccessControlController.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.accessguardfixed.HardNegativeAccessControlController#profileByPath(String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "HardNegativeAccessControlController#profileByPath(String,String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_accessguardfixed_hard_updateEmailWithClaim_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "HardNegativeAccessControlController#updateEmailWithClaim(String,String,String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/accessguardfixed/HardNegativeAccessControlController.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.accessguardfixed.HardNegativeAccessControlController#updateEmailWithClaim(String,String,String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "HardNegativeAccessControlController#updateEmailWithClaim(String,String,String,String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_accessguardfixed_hard_promoteWithGuard_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "HardNegativeAccessControlController#promoteWithGuard(String,String,boolean)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/accessguardfixed/HardNegativeAccessControlController.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.accessguardfixed.HardNegativeAccessControlController#promoteWithGuard(String,String,boolean)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "HardNegativeAccessControlController#promoteWithGuard(String,String,boolean)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_accessguardfixed_hard_viewProfileByQuery_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "FixedAccessControlController#viewProfileByQuery(String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/accessguardfixed/FixedAccessControlController.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.accessguardfixed.FixedAccessControlController#viewProfileByQuery(String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "FixedAccessControlController#viewProfileByQuery(String,String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    },
+    {
+      "id": "webgoat_accessguardfixed_hard_updateEmailVerified_nonvuln",
+      "label": "non-vuln",
+      "entry_symbol": "FixedAccessControlController#updateEmailVerified(String,String,String,String)",
+      "entry_file": "src/main/java/org/owasp/webgoat/lessons/accessguardfixed/FixedAccessControlController.java",
+      "resolved_symbol_ids": [
+        "org.owasp.webgoat.lessons.accessguardfixed.FixedAccessControlController#updateEmailVerified(String,String,String,String)"
+      ],
+      "resolved_symbol_ids_canonical": [
+        "FixedAccessControlController#updateEmailVerified(String,String,String,String)"
+      ],
+      "global_hit": false,
+      "scoped_hit": false,
+      "matched_global_ids": [],
+      "matched_scoped_ids": []
+    }
+  ]
+}

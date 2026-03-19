@@ -1,0 +1,386 @@
+{
+  "meta": {
+    "scope_dirs": [
+      "d:/desktop/shixi/webgoat/src/main/java/org/owasp/webgoat/lessons/missingac",
+      "d:/desktop/shixi/webgoat/src/main/java/org/owasp/webgoat/lessons/pathtraversal",
+      "d:/desktop/shixi/webgoat/src/main/java/org/owasp/webgoat/lessons/jwt",
+      "d:/desktop/shixi/webgoat/src/main/java/org/owasp/webgoat/lessons/idor",
+      "d:/desktop/shixi/webgoat/src/main/java/org/owasp/webgoat/lessons/authbypass",
+      "d:/desktop/shixi/webgoat/src/main/java/org/owasp/webgoat/lessons/hijacksession",
+      "d:/desktop/shixi/webgoat/src/main/java/org/owasp/webgoat/lessons/spoofcookie",
+      "d:/desktop/shixi/webgoat/src/main/java/org/owasp/webgoat/lessons/passwordreset",
+      "d:/desktop/shixi/webgoat/src/main/java/org/owasp/webgoat/lessons/clientsidefiltering",
+      "d:/desktop/shixi/webgoat/src/main/java/org/owasp/webgoat/lessons/challenges/challenge8"
+    ],
+    "note": "s1/s2/s3??????????s0????run_recon_eval??"
+  },
+  "results": [
+    {
+      "strategy": "s0_current_script_baseline",
+      "metrics": {
+        "10": {
+          "hit": 2,
+          "total": 19,
+          "recall": 0.1053,
+          "missed": [
+            "webgoat_missingac_addUser_vuln",
+            "webgoat_missingac_listUsers_vuln",
+            "webgoat_missingac_usersService_vuln",
+            "webgoat_missingac_hiddenMenus_vuln",
+            "webgoat_missingac_userHash_vuln",
+            "webgoat_authbypass_verifyAccount_vuln",
+            "webgoat_spoofcookie_login_vuln",
+            "webgoat_passwordreset_createResetLink_vuln",
+            "webgoat_jwt_resetVotes_vuln",
+            "webgoat_jwt_vote_vuln",
+            "webgoat_pathtraversal_profileUpload_vuln",
+            "webgoat_pathtraversal_profileUploadFix_vuln",
+            "webgoat_pathtraversal_profileRetrieval_vuln",
+            "webgoat_challenge8_vote_vuln"
+          ]
+        },
+        "20": {
+          "hit": 5,
+          "total": 19,
+          "recall": 0.2632,
+          "missed": [
+            "webgoat_missingac_addUser_vuln",
+            "webgoat_missingac_listUsers_vuln",
+            "webgoat_missingac_usersService_vuln",
+            "webgoat_missingac_hiddenMenus_vuln",
+            "webgoat_missingac_userHash_vuln",
+            "webgoat_authbypass_verifyAccount_vuln",
+            "webgoat_spoofcookie_login_vuln",
+            "webgoat_passwordreset_createResetLink_vuln",
+            "webgoat_jwt_resetVotes_vuln",
+            "webgoat_jwt_vote_vuln",
+            "webgoat_pathtraversal_profileUpload_vuln",
+            "webgoat_pathtraversal_profileUploadFix_vuln",
+            "webgoat_pathtraversal_profileRetrieval_vuln",
+            "webgoat_challenge8_vote_vuln"
+          ]
+        },
+        "50": {
+          "hit": 10,
+          "total": 19,
+          "recall": 0.5263,
+          "missed": [
+            "webgoat_missingac_addUser_vuln",
+            "webgoat_missingac_userHash_vuln",
+            "webgoat_authbypass_verifyAccount_vuln",
+            "webgoat_spoofcookie_login_vuln",
+            "webgoat_passwordreset_createResetLink_vuln",
+            "webgoat_pathtraversal_profileUpload_vuln",
+            "webgoat_pathtraversal_profileUploadFix_vuln",
+            "webgoat_pathtraversal_profileRetrieval_vuln",
+            "webgoat_challenge8_vote_vuln"
+          ]
+        }
+      }
+    },
+    {
+      "strategy": "s1_balanced_default",
+      "metrics": {
+        "10": {
+          "hit": 4,
+          "total": 19,
+          "recall": 0.2105,
+          "missed": [
+            "webgoat_missingac_listUsers_vuln",
+            "webgoat_missingac_usersService_vuln",
+            "webgoat_missingac_userHashFix_vuln",
+            "webgoat_missingac_hiddenMenus_vuln",
+            "webgoat_missingac_userHash_vuln",
+            "webgoat_authbypass_verifyAccount_vuln",
+            "webgoat_hijacksession_login_vuln",
+            "webgoat_spoofcookie_login_vuln",
+            "webgoat_passwordreset_createResetLink_vuln",
+            "webgoat_idor_viewOtherProfile_vuln",
+            "webgoat_clientsidefiltering_salaries_vuln",
+            "webgoat_pathtraversal_profileUpload_vuln",
+            "webgoat_pathtraversal_profileUploadFix_vuln",
+            "webgoat_pathtraversal_profileRetrieval_vuln",
+            "webgoat_challenge8_vote_vuln"
+          ]
+        },
+        "20": {
+          "hit": 5,
+          "total": 19,
+          "recall": 0.2632,
+          "missed": [
+            "webgoat_missingac_listUsers_vuln",
+            "webgoat_missingac_usersService_vuln",
+            "webgoat_missingac_userHashFix_vuln",
+            "webgoat_missingac_hiddenMenus_vuln",
+            "webgoat_missingac_userHash_vuln",
+            "webgoat_authbypass_verifyAccount_vuln",
+            "webgoat_hijacksession_login_vuln",
+            "webgoat_spoofcookie_login_vuln",
+            "webgoat_passwordreset_createResetLink_vuln",
+            "webgoat_clientsidefiltering_salaries_vuln",
+            "webgoat_pathtraversal_profileUpload_vuln",
+            "webgoat_pathtraversal_profileUploadFix_vuln",
+            "webgoat_pathtraversal_profileRetrieval_vuln",
+            "webgoat_challenge8_vote_vuln"
+          ]
+        },
+        "50": {
+          "hit": 8,
+          "total": 19,
+          "recall": 0.4211,
+          "missed": [
+            "webgoat_missingac_listUsers_vuln",
+            "webgoat_missingac_usersService_vuln",
+            "webgoat_missingac_hiddenMenus_vuln",
+            "webgoat_missingac_userHash_vuln",
+            "webgoat_authbypass_verifyAccount_vuln",
+            "webgoat_hijacksession_login_vuln",
+            "webgoat_spoofcookie_login_vuln",
+            "webgoat_passwordreset_createResetLink_vuln",
+            "webgoat_clientsidefiltering_salaries_vuln",
+            "webgoat_pathtraversal_profileRetrieval_vuln",
+            "webgoat_challenge8_vote_vuln"
+          ]
+        }
+      }
+    },
+    {
+      "strategy": "s2_method_route_first",
+      "metrics": {
+        "10": {
+          "hit": 2,
+          "total": 19,
+          "recall": 0.1053,
+          "missed": [
+            "webgoat_missingac_addUser_vuln",
+            "webgoat_missingac_listUsers_vuln",
+            "webgoat_missingac_usersService_vuln",
+            "webgoat_missingac_userHashFix_vuln",
+            "webgoat_missingac_hiddenMenus_vuln",
+            "webgoat_missingac_userHash_vuln",
+            "webgoat_authbypass_verifyAccount_vuln",
+            "webgoat_hijacksession_login_vuln",
+            "webgoat_spoofcookie_login_vuln",
+            "webgoat_passwordreset_createResetLink_vuln",
+            "webgoat_idor_viewOtherProfile_vuln",
+            "webgoat_idor_editOtherProfile_vuln",
+            "webgoat_clientsidefiltering_salaries_vuln",
+            "webgoat_pathtraversal_profileUpload_vuln",
+            "webgoat_pathtraversal_profileUploadFix_vuln",
+            "webgoat_pathtraversal_profileRetrieval_vuln",
+            "webgoat_challenge8_vote_vuln"
+          ]
+        },
+        "20": {
+          "hit": 4,
+          "total": 19,
+          "recall": 0.2105,
+          "missed": [
+            "webgoat_missingac_addUser_vuln",
+            "webgoat_missingac_listUsers_vuln",
+            "webgoat_missingac_usersService_vuln",
+            "webgoat_missingac_userHashFix_vuln",
+            "webgoat_missingac_hiddenMenus_vuln",
+            "webgoat_missingac_userHash_vuln",
+            "webgoat_authbypass_verifyAccount_vuln",
+            "webgoat_hijacksession_login_vuln",
+            "webgoat_spoofcookie_login_vuln",
+            "webgoat_passwordreset_createResetLink_vuln",
+            "webgoat_clientsidefiltering_salaries_vuln",
+            "webgoat_pathtraversal_profileUpload_vuln",
+            "webgoat_pathtraversal_profileUploadFix_vuln",
+            "webgoat_pathtraversal_profileRetrieval_vuln",
+            "webgoat_challenge8_vote_vuln"
+          ]
+        },
+        "50": {
+          "hit": 8,
+          "total": 19,
+          "recall": 0.4211,
+          "missed": [
+            "webgoat_missingac_listUsers_vuln",
+            "webgoat_missingac_usersService_vuln",
+            "webgoat_missingac_hiddenMenus_vuln",
+            "webgoat_missingac_userHash_vuln",
+            "webgoat_authbypass_verifyAccount_vuln",
+            "webgoat_hijacksession_login_vuln",
+            "webgoat_spoofcookie_login_vuln",
+            "webgoat_passwordreset_createResetLink_vuln",
+            "webgoat_clientsidefiltering_salaries_vuln",
+            "webgoat_pathtraversal_profileRetrieval_vuln",
+            "webgoat_challenge8_vote_vuln"
+          ]
+        }
+      }
+    },
+    {
+      "strategy": "s3_top50_optimized",
+      "metrics": {
+        "10": {
+          "hit": 4,
+          "total": 19,
+          "recall": 0.2105,
+          "missed": [
+            "webgoat_missingac_addUser_vuln",
+            "webgoat_missingac_listUsers_vuln",
+            "webgoat_missingac_usersService_vuln",
+            "webgoat_missingac_userHashFix_vuln",
+            "webgoat_missingac_hiddenMenus_vuln",
+            "webgoat_missingac_userHash_vuln",
+            "webgoat_authbypass_verifyAccount_vuln",
+            "webgoat_hijacksession_login_vuln",
+            "webgoat_spoofcookie_login_vuln",
+            "webgoat_passwordreset_createResetLink_vuln",
+            "webgoat_idor_viewOtherProfile_vuln",
+            "webgoat_clientsidefiltering_salaries_vuln",
+            "webgoat_pathtraversal_profileUploadFix_vuln",
+            "webgoat_pathtraversal_profileRetrieval_vuln",
+            "webgoat_challenge8_vote_vuln"
+          ]
+        },
+        "20": {
+          "hit": 6,
+          "total": 19,
+          "recall": 0.3158,
+          "missed": [
+            "webgoat_missingac_addUser_vuln",
+            "webgoat_missingac_listUsers_vuln",
+            "webgoat_missingac_usersService_vuln",
+            "webgoat_missingac_userHashFix_vuln",
+            "webgoat_missingac_hiddenMenus_vuln",
+            "webgoat_missingac_userHash_vuln",
+            "webgoat_authbypass_verifyAccount_vuln",
+            "webgoat_hijacksession_login_vuln",
+            "webgoat_spoofcookie_login_vuln",
+            "webgoat_passwordreset_createResetLink_vuln",
+            "webgoat_clientsidefiltering_salaries_vuln",
+            "webgoat_pathtraversal_profileRetrieval_vuln",
+            "webgoat_challenge8_vote_vuln"
+          ]
+        },
+        "50": {
+          "hit": 11,
+          "total": 19,
+          "recall": 0.5789,
+          "missed": [
+            "webgoat_missingac_listUsers_vuln",
+            "webgoat_missingac_usersService_vuln",
+            "webgoat_missingac_hiddenMenus_vuln",
+            "webgoat_missingac_userHash_vuln",
+            "webgoat_hijacksession_login_vuln",
+            "webgoat_spoofcookie_login_vuln",
+            "webgoat_clientsidefiltering_salaries_vuln",
+            "webgoat_pathtraversal_profileRetrieval_vuln"
+          ]
+        }
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "from": "s0_current_script_baseline",
+      "to": "s1_balanced_default",
+      "diff": {
+        "10": {
+          "delta_hit": 2,
+          "new_hits": [
+            "webgoat_jwt_resetVotes_vuln",
+            "webgoat_jwt_vote_vuln",
+            "webgoat_missingac_addUser_vuln"
+          ],
+          "regressions": [
+            "webgoat_clientsidefiltering_salaries_vuln",
+            "webgoat_hijacksession_login_vuln",
+            "webgoat_idor_viewOtherProfile_vuln",
+            "webgoat_missingac_userHashFix_vuln"
+          ]
+        },
+        "20": {
+          "delta_hit": 0,
+          "new_hits": [
+            "webgoat_jwt_resetVotes_vuln",
+            "webgoat_jwt_vote_vuln",
+            "webgoat_missingac_addUser_vuln"
+          ],
+          "regressions": [
+            "webgoat_clientsidefiltering_salaries_vuln",
+            "webgoat_hijacksession_login_vuln",
+            "webgoat_missingac_userHashFix_vuln"
+          ]
+        },
+        "50": {
+          "delta_hit": -2,
+          "new_hits": [
+            "webgoat_missingac_addUser_vuln",
+            "webgoat_pathtraversal_profileUploadFix_vuln",
+            "webgoat_pathtraversal_profileUpload_vuln"
+          ],
+          "regressions": [
+            "webgoat_clientsidefiltering_salaries_vuln",
+            "webgoat_hijacksession_login_vuln",
+            "webgoat_missingac_hiddenMenus_vuln",
+            "webgoat_missingac_listUsers_vuln",
+            "webgoat_missingac_usersService_vuln"
+          ]
+        }
+      }
+    },
+    {
+      "from": "s1_balanced_default",
+      "to": "s2_method_route_first",
+      "diff": {
+        "10": {
+          "delta_hit": -2,
+          "new_hits": [],
+          "regressions": [
+            "webgoat_idor_editOtherProfile_vuln",
+            "webgoat_missingac_addUser_vuln"
+          ]
+        },
+        "20": {
+          "delta_hit": -1,
+          "new_hits": [],
+          "regressions": [
+            "webgoat_missingac_addUser_vuln"
+          ]
+        },
+        "50": {
+          "delta_hit": 0,
+          "new_hits": [],
+          "regressions": []
+        }
+      }
+    },
+    {
+      "from": "s2_method_route_first",
+      "to": "s3_top50_optimized",
+      "diff": {
+        "10": {
+          "delta_hit": 2,
+          "new_hits": [
+            "webgoat_idor_editOtherProfile_vuln",
+            "webgoat_pathtraversal_profileUpload_vuln"
+          ],
+          "regressions": []
+        },
+        "20": {
+          "delta_hit": 2,
+          "new_hits": [
+            "webgoat_pathtraversal_profileUploadFix_vuln",
+            "webgoat_pathtraversal_profileUpload_vuln"
+          ],
+          "regressions": []
+        },
+        "50": {
+          "delta_hit": 3,
+          "new_hits": [
+            "webgoat_authbypass_verifyAccount_vuln",
+            "webgoat_challenge8_vote_vuln",
+            "webgoat_passwordreset_createResetLink_vuln"
+          ],
+          "regressions": []
+        }
+      }
+    }
+  ]
+}
